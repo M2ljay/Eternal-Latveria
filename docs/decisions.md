@@ -5,6 +5,7 @@ made that someone (or a future Claude session) might otherwise undo.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-21 | Writer agent moved from Opus 5.5 to Opus 5.6 (`claude-opus-5-6`); effort Low and no tools stay. The voice agent stays on Haiku 5.5 | User's choice: keep to the newest version within the same model family. Same price. Set in the Home Assistant UI, not in YAML. |
 | 2026-12-10 | The home is named Latveria; Jarvis is the assistant that runs it, not the home's name (reverses the earlier plan to run everything under the Jarvis name and logo) | The home needed its own identity, separate from its steward. |
 | 2026-12-10 | Homes are "Latveria Mark I", "Latveria Mark II" and so on; this apartment is Latveria Mark I | Keeps the suit-mark numbering under the new name. |
 | 2026-12-10 | Repository renamed from M2ljay/Aincrad to M2ljay/Eternal-Latveria; Aincrad is now only the VR branch of the Eternal family | Ends the overlap between the home and VR names. |

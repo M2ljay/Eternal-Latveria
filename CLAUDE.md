@@ -30,7 +30,7 @@ clarity, and keep it out of committed files, commit messages and docs.
 
 Voice/home agent: `claude-haiku-5-5`, effort Low, web search on, web fetch and
 code off. Writer agent (`conversation.jarvis_writer`; morning brief, welcome
-home): `claude-opus-5-5`, effort Low, no tools. Chosen by the user for speed
+home): `claude-opus-5-6`, effort Low, no tools. Chosen by the user for speed
 and cost; don't change without asking.
 
 ## Devices

@@ -62,7 +62,7 @@ docker compose up -d whisper piper          # local voice (naming them enables t
      "Control Home Assistant" ON, instructions from
      `assistant/home-agent-prompt.md`.
    - **Jarvis (writer)** (`conversation.jarvis_writer`): model
-     `claude-opus-5-5` (better writing; runs only a few times a day), effort
+     `claude-opus-5-6` (better writing; runs only a few times a day), effort
      Low, no tools, control OFF, instructions from
      `assistant/writer-agent-prompt.md`. Put its entity ID in the
      "Claude writer agent" helper.
