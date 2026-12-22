@@ -57,11 +57,11 @@ script:
       time:
         description: Alarm time, 24h HH:MM. Omit with enabled=false to turn it off.
         example: "11:30"
-        selector: {time: {}}
+        selector: {time: }
       enabled:
         description: Whether the alarm is on
         default: true
-        selector: {boolean: {}}
+        selector: {boolean: }
     sequence:
       - if: "{{ time is defined and time }}"
         then:
