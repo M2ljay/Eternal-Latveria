@@ -1,0 +1,404 @@
+# Car: low-charge reminder, warm car before work, lights on arrival.
+#
+# Built for a Tesla on the Teslemetry integration, but only the block
+# directly below names the car's entities, so another car integration works
+# by changing those lines. Until they're filled in, the package loads and
+# simply does nothing.
+#
+# There is no charger at home: nothing here asks to plug in, and the warm-up
+# runs on the car's own battery, so it stands down when the charge is low.
+# Nothing here unlocks, opens or starts the car (house rule: security
+# actions only through request_unlock with phone confirmation).
+#
+# Values to tune (thresholds, minutes) and the work schedule are helpers with
+# no initial: value, so they are set in the UI (Settings > Devices & services
+# > Helpers, search "Car") and survive restarts. The schedule is kept out of
+# this repo on purpose. On first load, car_starting_values fills in the
+# starting thresholds once; the schedule is left for you to enter.
+
+# ---------------------------------------------------------------------------
+# EDIT: the car's entities, in this one place.
+# Teslemetry names entities after the car's name in the Tesla app: a car
+# called "Tessa" gives sensor.tessa_battery_level, sensor.tessa_battery_range,
+# device_tracker.tessa_location, climate.tessa_climate and
+# sensor.tessa_outside_temperature. Check them under Settings > Devices &
+# services > Teslemetry > the car, then replace "my_tesla" below.
+# ---------------------------------------------------------------------------
+template:
+  - sensor:
+      - name: Car entities
+        unique_id: car_entities
+        icon: mdi:car-cog
+        state: "{{ 'ready' if states(this.attributes.get('battery', '')) not in ['unknown', 'unavailable'] else 'not found' }}"
+        attributes:
+          battery: sensor.my_tesla_battery_level              # EDIT
+          range: sensor.my_tesla_battery_range                # EDIT
+          location: device_tracker.my_tesla_location          # EDIT
+          climate: climate.my_tesla_climate                   # EDIT
+          outside_temp: sensor.my_tesla_outside_temperature   # EDIT (fallback if the weather entity is missing)
+          weather: weather.forecast_home                      # the home weather, used first for "is it cold"
+          welcome_area: living_room                           # EDIT: lights that come on when the car arrives
+
+  # Stand-ins for the car's entities, so everything below has fixed names.
+  - sensor:
+      - name: Car battery
+        unique_id: car_battery
+        unit_of_measurement: "%"
+        device_class: battery
+        state: "{{ states(state_attr('sensor.car_entities', 'battery') or '') | float(0) | round(0) }}"
+        availability: "{{ states(state_attr('sensor.car_entities', 'battery') or '') | is_number }}"
+      - name: Car range
+        unique_id: car_range
+        state: "{{ states(state_attr('sensor.car_entities', 'range') or '') | float(0) | round(0) }}"
+        availability: "{{ states(state_attr('sensor.car_entities', 'range') or '') | is_number }}"
+      - name: Car outside temperature
+        unique_id: car_outside_temperature
+        icon: mdi:thermometer
+        state: >
+          {% set w = state_attr('sensor.car_entities', 'weather') or '' %}
+          {% set c = state_attr('sensor.car_entities', 'outside_temp') or '' %}
+          {% if state_attr(w, 'temperature') is number %}{{ state_attr(w, 'temperature') }}
+          {% else %}{{ states(c) | float(0) }}{% endif %}
+        availability: >
+          {% set w = state_attr('sensor.car_entities', 'weather') or '' %}
+          {% set c = state_attr('sensor.car_entities', 'outside_temp') or '' %}
+          {{ state_attr(w, 'temperature') is number or states(c) | is_number }}
+
+      # When to leave for the next shift: shift start minus travel time and a
+      # 5-minute buffer (the leave-by rule in docs/decisions.md). Looks at
+      # today and tomorrow, so night shifts work.
+      - name: Car next departure
+        unique_id: car_next_departure
+        device_class: timestamp
+        icon: mdi:car-clock
+        state: >
+          {% set days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] %}
+          {% set travel = states('input_number.car_travel_minutes') | int(30) + 5 %}
+          {% set ns = namespace(out=none) %}
+          {% for offset in [0, 1] %}
+            {% set day = (now() + timedelta(days=offset)) %}
+            {% set key = days[day.weekday()] %}
+            {% set start = states('input_datetime.car_shift_' ~ key) %}
+            {% if ns.out is none and is_state('input_boolean.car_work_' ~ key, 'on') and start not in ['unknown', 'unavailable'] %}
+              {% set t = today_at(start) + timedelta(days=offset) - timedelta(minutes=travel) %}
+              {% if t > now() %}{% set ns.out = t %}{% endif %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.out.isoformat() if ns.out else none }}
+      - name: Car next warm-up
+        unique_id: car_next_warm_up
+        device_class: timestamp
+        icon: mdi:car-seat-heater
+        state: >
+          {% set d = states('sensor.car_next_departure') | as_datetime %}
+          {{ (d - timedelta(minutes=states('input_number.car_warm_minutes') | int(15))).isoformat() if d else none }}
+      - name: Car low-charge check
+        unique_id: car_low_charge_check
+        device_class: timestamp
+        icon: mdi:battery-clock
+        state: >
+          {% set d = states('sensor.car_next_departure') | as_datetime %}
+          {{ (d - timedelta(minutes=states('input_number.car_low_charge_lead') | int(90))).isoformat() if d else none }}
+
+  - binary_sensor:
+      - name: Car home
+        unique_id: car_home
+        icon: mdi:home-variant
+        state: "{{ is_state(state_attr('sensor.car_entities', 'location') or '', 'home') }}"
+        availability: >
+          {{ states(state_attr('sensor.car_entities', 'location') or '') not in ['unknown', 'unavailable'] }}
+
+# ---------------------------------------------------------------------------
+# Settings (set in the UI; no initial: values so changes are kept).
+# ---------------------------------------------------------------------------
+input_number:
+  car_low_charge:
+    name: Car low-charge reminder below
+    min: 10
+    max: 80
+    step: 5
+    unit_of_measurement: "%"
+    icon: mdi:battery-alert
+  car_low_charge_lead:
+    name: Car low-charge check before leaving
+    min: 30
+    max: 240
+    step: 15
+    unit_of_measurement: min
+    icon: mdi:battery-clock
+  car_warm_below:
+    name: Car warm-up when colder than
+    min: -20
+    max: 80
+    step: 1
+    unit_of_measurement: "°"        # Home Assistant's own unit (°F by default in the US)
+    icon: mdi:snowflake-thermometer
+  car_warm_min_charge:
+    name: Car warm-up only above charge
+    min: 10
+    max: 80
+    step: 5
+    unit_of_measurement: "%"
+    icon: mdi:battery-heart
+  car_warm_minutes:
+    name: Car warm-up starts before leaving
+    min: 5
+    max: 30
+    step: 1
+    unit_of_measurement: min
+    icon: mdi:timer-sand
+  car_travel_minutes:
+    name: Car drive to work
+    min: 5
+    max: 120
+    step: 5
+    unit_of_measurement: min
+    icon: mdi:road-variant
+
+input_boolean:
+  car_warm_skip_next:
+    name: Car skip the next warm-up
+    icon: mdi:car-off
+  car_low_charge_told:          # internal: reminded since the charge last dropped
+    name: Car low charge already reminded
+    icon: mdi:battery-check
+  car_starting_values_set:      # internal: starting thresholds filled in once
+    name: Car starting values set
+  # Work days and shift starts (fill in at home; kept out of the repo).
+  car_work_mon: {name: Car work day Monday, icon: mdi:briefcase}
+  car_work_tue: {name: Car work day Tuesday, icon: mdi:briefcase}
+  car_work_wed: {name: Car work day Wednesday, icon: mdi:briefcase}
+  car_work_thu: {name: Car work day Thursday, icon: mdi:briefcase}
+  car_work_fri: {name: Car work day Friday, icon: mdi:briefcase}
+  car_work_sat: {name: Car work day Saturday, icon: mdi:briefcase}
+  car_work_sun: {name: Car work day Sunday, icon: mdi:briefcase}
+
+input_datetime:
+  car_shift_mon: {name: Car shift starts Monday, has_date: false, has_time: true}
+  car_shift_tue: {name: Car shift starts Tuesday, has_date: false, has_time: true}
+  car_shift_wed: {name: Car shift starts Wednesday, has_date: false, has_time: true}
+  car_shift_thu: {name: Car shift starts Thursday, has_date: false, has_time: true}
+  car_shift_fri: {name: Car shift starts Friday, has_date: false, has_time: true}
+  car_shift_sat: {name: Car shift starts Saturday, has_date: false, has_time: true}
+  car_shift_sun: {name: Car shift starts Sunday, has_date: false, has_time: true}
+
+script:
+  car_starting_values:
+    alias: "Car: starting values"
+    description: Sets the car thresholds back to their starting values. The schedule is left alone.
+    sequence:
+      - action: input_number.set_value
+        target: {entity_id: input_number.car_low_charge}
+        data: {value: 30}
+      - action: input_number.set_value
+        target: {entity_id: input_number.car_low_charge_lead}
+        data: {value: 90}
+      - action: input_number.set_value
+        target: {entity_id: input_number.car_warm_below}
+        data: {value: 40}                # °F; use 5 if Home Assistant is set to °C
+      - action: input_number.set_value
+        target: {entity_id: input_number.car_warm_min_charge}
+        data: {value: 35}
+      - action: input_number.set_value
+        target: {entity_id: input_number.car_warm_minutes}
+        data: {value: 15}
+      - action: input_number.set_value
+        target: {entity_id: input_number.car_travel_minutes}
+        data: {value: 30}
+      - action: input_boolean.turn_on
+        target: {entity_id: input_boolean.car_starting_values_set}
+
+  car_warm_up:
+    alias: "Car: warm the cabin"
+    description: >
+      Warms the car's cabin if the car is home, it's cold and the charge
+      allows it. Says why when it skips. Never unlocks or starts the car.
+    mode: single
+    fields:
+      force:
+        description: Warm even if it isn't cold (used when asked by name).
+        default: false
+    sequence:
+      - variables:
+          force: "{{ force | default(false) }}"
+          climate: "{{ state_attr('sensor.car_entities', 'climate') }}"
+          battery: "{{ states('sensor.car_battery') | int(-1) }}"
+          min_charge: "{{ states('input_number.car_warm_min_charge') | int(35) }}"
+          temp: "{{ states('sensor.car_outside_temperature') }}"
+          cold_below: "{{ states('input_number.car_warm_below') | float(40) }}"
+          unit: "°"
+          cold: "{{ force or (temp | is_number and temp | float < cold_below) }}"
+          home: "{{ is_state('binary_sensor.car_home', 'on') }}"
+          reason: >
+            {% if not home %}the car isn't home
+            {% elif battery < 0 %}I can't read the car's charge
+            {% elif battery < min_charge %}the charge is {{ battery }}%, below the {{ min_charge }}% floor
+            {% elif not cold %}{{ 'I have no outside temperature' if not temp | is_number else 'it is ' ~ (temp | float | round(0)) ~ unit ~ ', not cold enough' }}
+            {% else %}{% endif %}
+      - if: "{{ reason | trim != '' }}"
+        then:
+          # Only tell the person when it matters: it's cold but the charge is too low.
+          - if: "{{ home and cold and battery >= 0 and battery < min_charge }}"
+            then:
+              - action: notify.household
+                data:
+                  title: Car not warmed
+                  message: "I left the heat off: {{ reason | trim }}. Warming it would cut the range further, and there's no charger at home."
+          - stop: "{{ reason | trim }}"
+      - action: climate.turn_on
+        target: {entity_id: "{{ climate }}"}
+      - action: notify.household
+        data:
+          title: Warming the car
+          message: >
+            Cabin heating, {{ (temp | float | round(0)) ~ unit ~ ' outside, ' if temp | is_number }}charge {{ battery }}%.
+            It turns itself off if the car hasn't left in {{ states('input_number.car_warm_minutes') | int(15) + 20 }} minutes.
+          data:
+            tag: car_warm
+            actions:
+              - action: CAR_WARM_STOP
+                title: Turn it off
+      # Battery guard: if the car hasn't left, stop heating it.
+      - wait_template: "{{ is_state('binary_sensor.car_home', 'off') }}"
+        timeout:
+          minutes: "{{ states('input_number.car_warm_minutes') | int(15) + 20 }}"
+      - if: "{{ not wait.completed }}"
+        then:
+          - action: climate.turn_off
+            target: {entity_id: "{{ climate }}"}
+            continue_on_error: true
+          - action: notify.household
+            data:
+              title: Car heat off
+              message: The car didn't leave, so I turned the heat off to save the battery.
+              data: {tag: car_warm}
+
+automation:
+  - id: car_fill_starting_values
+    alias: "Car: fill in starting values (first load only)"
+    triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: automation_reloaded
+    conditions:
+      - condition: state
+        entity_id: input_boolean.car_starting_values_set
+        state: "off"
+    actions:
+      - action: script.car_starting_values
+
+  # 1. Low charge. No charger at home, so this says how far it'll go and
+  #    leaves the stop to you. Once when it drops below the line, and once
+  #    before a shift if it's still low. Re-arms after a charge.
+  - id: car_low_charge
+    alias: "Car: low charge"
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: numeric_state
+        entity_id: sensor.car_battery
+        below: input_number.car_low_charge
+        id: dropped
+      - trigger: time
+        at: sensor.car_low_charge_check
+        id: before_shift
+    conditions:
+      - condition: template
+        value_template: >
+          {{ states('sensor.car_battery') | is_number
+             and states('sensor.car_battery') | float < states('input_number.car_low_charge') | float(30) }}
+      - condition: state
+        entity_id: input_boolean.vacation_mode
+        state: "off"
+      - condition: template      # the drop alert fires once; the pre-shift one always checks
+        value_template: "{{ trigger.id == 'before_shift' or is_state('input_boolean.car_low_charge_told', 'off') }}"
+    actions:
+      - action: input_boolean.turn_on
+        target: {entity_id: input_boolean.car_low_charge_told}
+      # Dropped overnight or while asleep: hold it until you're up.
+      - if: "{{ trigger.id == 'dropped' and is_state('binary_sensor.jarvis_quiet_hours', 'on') }}"
+        then:
+          - wait_template: "{{ is_state('binary_sensor.jarvis_quiet_hours', 'off') }}"
+            timeout: "12:00:00"
+      - action: notify.household
+        data:
+          title: "Car at {{ states('sensor.car_battery') }}%"
+          message: >
+            About {{ states('sensor.car_range') }} {{ state_attr(state_attr('sensor.car_entities', 'range'), 'unit_of_measurement') or 'mi' }} left.
+            {% if trigger.id == 'before_shift' %}You leave for work around {{ as_timestamp(states('sensor.car_next_departure')) | timestamp_custom('%-I:%M %p') }}; leave time to charge on the way.
+            {% else %}Worth charging before your next shift.{% endif %}
+          data:
+            tag: car_low_charge
+
+  - id: car_low_charge_rearm
+    alias: "Car: low-charge reminder re-arms after charging"
+    triggers:
+      - trigger: template
+        value_template: >
+          {{ states('sensor.car_battery') | float(0)
+             >= states('input_number.car_low_charge') | float(30) + 10 }}
+    actions:
+      - action: input_boolean.turn_off
+        target: {entity_id: input_boolean.car_low_charge_told}
+
+  # 2. Warm car before a shift.
+  - id: car_warm_before_work
+    alias: "Car: warm up before work"
+    triggers:
+      - trigger: time
+        at: sensor.car_next_warm_up
+    conditions:
+      - condition: state
+        entity_id: input_boolean.vacation_mode
+        state: "off"
+    actions:
+      - if:
+          - condition: state
+            entity_id: input_boolean.car_warm_skip_next
+            state: "on"
+        then:
+          - action: input_boolean.turn_off
+            target: {entity_id: input_boolean.car_warm_skip_next}
+          - stop: Skipped today
+      - action: script.car_warm_up
+
+  - id: car_warm_stop_action
+    alias: "Car: turn off warm-up from notification"
+    triggers:
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data: {action: CAR_WARM_STOP}
+    actions:
+      - action: script.turn_off
+        target: {entity_id: script.car_warm_up}
+      - action: climate.turn_off
+        target: {entity_id: "{{ state_attr('sensor.car_entities', 'climate') }}"}
+
+  # 3. Welcome home lights. Jarvis's spoken welcome (jarvis_welcome_home)
+  #    already greets on arrival; this only adds light, when it's dark and
+  #    the room's lights are all off, and never while someone's asleep.
+  - id: car_welcome_home_lights
+    alias: "Car: lights on when the car gets home"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.car_home
+        from: "off"
+        to: "on"
+    conditions:
+      - condition: state
+        entity_id: sun.sun
+        state: below_horizon
+      - condition: state
+        entity_id: input_boolean.sleep_mode
+        state: "off"
+      - condition: template
+        value_template: >
+          {% set area = state_attr('sensor.car_entities', 'welcome_area') %}
+          {{ area_entities(area) | select('match', 'light\.') | list | count > 0
+             and area_entities(area) | select('match', 'light\.') | select('is_state', 'on') | list | count == 0 }}
+    actions:
+      - action: light.turn_on
+        target: {area_id: "{{ state_attr('sensor.car_entities', 'welcome_area') }}"}
+        data: {brightness_pct: 80}
+        continue_on_error: true

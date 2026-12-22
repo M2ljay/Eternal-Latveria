@@ -7,6 +7,8 @@ made that someone (or a future Claude session) might otherwise undo.
 |---|---|---|
 | 2026-12-10 | The home is named Latveria; Jarvis is the assistant that runs it, not the home's name (reverses the earlier plan to run everything under the Jarvis name and logo) | The home needed its own identity, separate from its steward. |
 | 2026-12-10 | Homes are "Latveria Mark I", "Latveria Mark II" and so on; this apartment is Latveria Mark I | Keeps the suit-mark numbering under the new name. |
+| 2026-12-22 | Car automations (`packages/car.yaml`): no plug-in reminder, only a low-charge one; the warm-up stands down when the charge is low and stops if the car hasn't left | There's no charger at home, so heating uses the car's own battery. |
+| 2026-12-22 | The car's thresholds and work schedule are helpers with no `initial:`, set in the UI: an exception to "Helper values are set in package YAML" | The repo is public and the schedule is private; without `initial:` the values survive restarts. |
 | 2026-12-10 | Repository renamed from M2ljay/Aincrad to M2ljay/Eternal-Latveria; Aincrad is now only the VR branch of the Eternal family | Ends the overlap between the home and VR names. |
 | 2026-12-10 | Eternal family branches: Core, Aincrad (VR), Sunny, Netrunner, Jarvis and Latveria; Latveria and Jarvis are separate branches | Family hierarchy, recorded in the Core guide. |
 | 2026-12-10 | The travel branch is Sunny (Eternal Sunny), renamed from Log Pose; it covers everything on the go, including the AYN Thor and AYN Portal handhelds, and keeps the Log Pose logo | Log Pose stays as its symbol and One Piece tie. |
