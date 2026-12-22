@@ -126,7 +126,8 @@ without a keyboard. Several ways in, all working at once:
 The LG Magic Remote can't drive the PC directly: graphics cards don't support
 HDMI-CEC, the TV-remote protocol. The air mouse is the simple answer to that.
 
-- **"Jarvis, gaming time":** PC wakes, TV on and switched to the PC's input,
+- **Controller wake:** turning on a pad wakes the PC and the TV (`docs/controller-wake.md`).
+- **"Jarvis, gaming time"** (`script.gaming_time` does the first two today): PC wakes, TV on and switched to the PC's input,
   lights to the gaming scene, AC to your gaming temperature, blinds tilt
   against glare. "Movie time" does the same for the TV's own apps.
 
