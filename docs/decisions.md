@@ -5,6 +5,7 @@ made that someone (or a future Claude session) might otherwise undo.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-21 | Writer agent moved from Opus 5.5 to Opus 5.6 (`claude-opus-5-6`); effort Low and no tools stay. The voice agent stays on Haiku 5.5 | User's choice: keep to the newest version within the same model family. Same price. Set in the Home Assistant UI, not in YAML. |
 | 2026-12-10 | The home is named Latveria; Jarvis is the assistant that runs it, not the home's name (reverses the earlier plan to run everything under the Jarvis name and logo) | The home needed its own identity, separate from its steward. |
 | 2026-12-21 | Controllers wake the gaming PC and the TV through Home Assistant and Wake-on-LAN, not through Windows | The PC's Bluetooth can't wake it (Windows greys the option out); the network can. |
 | 2026-12-21 | One original ESP32 listens for every Bluetooth pad under the PC's own Bluetooth address, instead of a DualSense-only board plus a listener on the server | A pad that's paired to the PC calls the PC's address, and ordinary Bluetooth scans can miss that. The board also keeps working without the server's Bluetooth. |
