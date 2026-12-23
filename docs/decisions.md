@@ -6,6 +6,8 @@ made that someone (or a future Claude session) might otherwise undo.
 | Date | Decision | Why |
 |---|---|---|
 | 2026-12-10 | The home is named Latveria; Jarvis is the assistant that runs it, not the home's name (reverses the earlier plan to run everything under the Jarvis name and logo) | The home needed its own identity, separate from its steward. |
+| 2026-12-21 | Controllers wake the gaming PC and the TV through Home Assistant and Wake-on-LAN, not through Windows | The PC's Bluetooth can't wake it (Windows greys the option out); the network can. |
+| 2026-12-21 | One original ESP32 listens for every Bluetooth pad under the PC's own Bluetooth address, instead of a DualSense-only board plus a listener on the server | A pad that's paired to the PC calls the PC's address, and ordinary Bluetooth scans can miss that. The board also keeps working without the server's Bluetooth. |
 | 2026-12-10 | Homes are "Latveria Mark I", "Latveria Mark II" and so on; this apartment is Latveria Mark I | Keeps the suit-mark numbering under the new name. |
 | 2026-12-10 | Repository renamed from M2ljay/Aincrad to M2ljay/Eternal-Latveria; Aincrad is now only the VR branch of the Eternal family | Ends the overlap between the home and VR names. |
 | 2026-12-10 | Eternal family branches: Core, Aincrad (VR), Sunny, Netrunner, Jarvis and Latveria; Latveria and Jarvis are separate branches | Family hierarchy, recorded in the Core guide. |

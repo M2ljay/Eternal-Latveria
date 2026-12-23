@@ -1,0 +1,165 @@
+# Controller Wake: a small board that hears a game controller calling the
+# gaming PC while the PC sleeps, and tells Home Assistant (which wakes the PC
+# and the TV: homeassistant/packages/controller_wake.yaml).
+#
+# Needs an original ESP32 (WROOM-32). The C3, C6, S2 and S3 can't hear a
+# DualSense. Setup: docs/controller-wake.md
+#
+# Nothing private goes in this file. Wi-Fi is entered over USB from the
+# browser, Home Assistant sets the encryption key when it adds the board, and
+# the PC's addresses are typed in on the device's page. There is no wireless
+# update and no fallback hotspot: reflash over USB.
+
+esphome:
+  name: controller-wake
+  friendly_name: Controller Wake
+  min_version: 2026.12.0
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:   # no key here: Home Assistant creates one
+  reboot_timeout: 0s
+
+wifi:
+  power_save_mode: light   # Wi-Fi and Bluetooth share one radio
+  reboot_timeout: 15min
+
+improv_serial:   # Wi-Fi setup over USB, from the browser
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [controller_wake]
+
+controller_wake:
+  pc_mac_text: pc_mac
+  pc_ip_text: pc_ip
+  extra_text: extra
+  ignored_text: ignored
+  enabled_switch: enabled
+  pause_number: pause_after_press
+  guard_number: pause_after_sleep
+  press_event: controller_on
+  listening_sensor: listening
+  pc_online_sensor: pc_online
+  last_call_sensor: last_call
+  status_sensor: status
+
+event:
+  - platform: template
+    id: controller_on
+    name: Controller turned on
+    icon: mdi:controller
+    event_types: [press]
+
+switch:
+  - platform: template
+    id: enabled
+    name: Enabled
+    icon: mdi:controller-classic
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+
+text:
+  - platform: template
+    id: pc_mac
+    name: PC Bluetooth address
+    icon: mdi:bluetooth
+    mode: text
+    optimistic: true
+    restore_value: true
+    max_length: 17
+    pattern: '^$|^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$'
+    entity_category: config
+  - platform: template
+    id: pc_ip
+    name: PC IP address
+    icon: mdi:ip-network
+    mode: text
+    optimistic: true
+    restore_value: true
+    max_length: 15
+    pattern: '^$|^([0-9]{1,3}\.){3}[0-9]{1,3}$'
+    entity_category: config
+  - platform: template
+    id: extra
+    name: Extra controllers      # addresses, comma-separated; rarely needed
+    icon: mdi:controller-plus
+    mode: text
+    optimistic: true
+    restore_value: true
+    max_length: 150
+    entity_category: config
+  - platform: template
+    id: ignored
+    name: Ignored devices        # addresses that must never wake the PC
+    icon: mdi:controller-off
+    mode: text
+    optimistic: true
+    restore_value: true
+    max_length: 150
+    entity_category: config
+
+number:
+  - platform: template
+    id: pause_after_press
+    name: Pause after waking     # so the next press reaches the PC itself
+    icon: mdi:timer-pause
+    unit_of_measurement: s
+    min_value: 10
+    max_value: 600
+    step: 5
+    initial_value: 90
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+  - platform: template
+    id: pause_after_sleep
+    name: Pause after PC sleeps  # pads try to reconnect when the PC goes
+    icon: mdi:shield-outline
+    unit_of_measurement: s
+    min_value: 10
+    max_value: 600
+    step: 5
+    initial_value: 30
+    optimistic: true
+    restore_value: true
+    mode: box
+    entity_category: config
+
+binary_sensor:
+  - platform: template
+    id: listening
+    name: Listening
+    icon: mdi:ear-hearing
+    entity_category: diagnostic
+  - platform: template
+    id: pc_online
+    name: PC online
+    device_class: connectivity
+    entity_category: diagnostic
+
+text_sensor:
+  - platform: template
+    id: status
+    name: Status
+    icon: mdi:information-outline
+    entity_category: diagnostic
+  - platform: template
+    id: last_call
+    name: Last device heard
+    icon: mdi:bluetooth-connect
+    entity_category: diagnostic
+
+button:
+  - platform: restart
+    name: Restart
+    entity_category: diagnostic

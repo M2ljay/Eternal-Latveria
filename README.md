@@ -31,6 +31,7 @@ brief. Security actions (unlock, garage, alarm) always need a tap on your phone.
 | `assistant/` | Instructions for the two Home Assistant Claude agents, the account persona and the claude.ai "Jarvis" Project |
 | `docs/homes/` | One folder per home ("Latveria Mark I" = `apartment-1`); start with `apartment-1/summary.md` (totals, buying order) |
 | `docs/dashboard.md` | The Jarvis HUD dashboard: mockup link, boards, look |
+| `docs/controller-wake.md` | Turning on a game controller wakes the PC and the TV |
 | `docs/platforms.md` | Using the house from iOS, Android, Windows, Linux, macOS, SteamOS |
 | `docs/handoff.md` | Where things stand right now and what's next |
 | `docs/backlog.md` | Open questions and ideas not yet decided |

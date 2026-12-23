@@ -94,7 +94,7 @@ script:
       message:
         description: The text to send
         required: true
-        selector: {text: {}}
+        selector: {text: }
     sequence:
       - action: notify.household
         data:

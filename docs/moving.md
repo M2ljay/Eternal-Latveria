@@ -12,6 +12,7 @@ the home-specific plan and a few settings change.
 | Zigbee network: devices stay paired (the network keys live in the backup) | Area assignments (which device is in which room) |
 | Jarvis persona, memory, routines | `docs/homes/<home>/` plan, rooms and budget |
 | Generic packages (they target device types, not names) | `packages/apartment.yaml`-style home-specific automations, `heat_watch.yaml` if heating differs |
+| Controller Wake board | Its Wi-Fi (set over USB) and the PC's IP address on its page |
 | Backups, Proton setup | Entities marked `# EDIT` that refer to home-specific devices |
 
 ## Before the move

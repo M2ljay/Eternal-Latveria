@@ -23,6 +23,9 @@ services:
     container_name: homeassistant
     restart: unless-stopped
     network_mode: host          # needed for device discovery (mDNS, Matter, HomeKit, Chromecast)
+    cap_add:                    # Home Assistant's requirement for managing the Bluetooth adapter
+      - NET_ADMIN
+      - NET_RAW
     environment:
       - TZ=${TZ}
     volumes:
