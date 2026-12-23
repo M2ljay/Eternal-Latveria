@@ -1,0 +1,11 @@
+{
+  "domain": "controller_wake",
+  "name": "Controller Wake",
+  "after_dependencies": ["input_text"],
+  "codeowners": [],
+  "dependencies": ["bluetooth_adapters"],
+  "documentation": "https://github.com/M2ljay/Eternal-Latveria",
+  "iot_class": "local_push",
+  "requirements": [],
+  "version": "1.0.0"
+}

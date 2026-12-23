@@ -1,0 +1,82 @@
+# Turn on a controller, and the gaming PC and the TV wake up, like a console.
+# Setup and how it works: docs/controller-wake.md
+#
+# Two things can hear a controller:
+#   - the Controller Wake board (esphome/controller-wake.yaml): every pad
+#     paired to the PC over Bluetooth. It checks for itself that the PC is
+#     asleep and that this isn't just a pad reconnecting.
+#   - this server's own Bluetooth: Bluetooth LE pads listed in the helper
+#     below, if the server can hear them. Needs the PC's ping sensor.
+
+controller_wake:        # homeassistant/custom_components/controller_wake
+
+input_boolean:
+  controller_wake_paused:
+    name: Controller wake paused
+    icon: mdi:controller-off
+
+input_text:
+  controller_wake_pads:
+    name: Controllers the server listens for   # Bluetooth addresses, comma-separated
+    icon: mdi:controller
+    max: 255
+
+script:
+  gaming_time:
+    alias: Gaming time
+    description: >
+      Wakes the gaming PC and turns on the living-room TV. Use for "gaming
+      time", "wake the PC", "start the PC".
+    icon: mdi:controller
+    mode: single
+    max_exceeded: silent
+    sequence:
+      # Wake signals aren't confirmed, so send a few. An extra one does nothing.
+      - repeat:
+          count: 3
+          sequence:
+            - action: button.press
+              target:
+                entity_id:
+                  - button.wake_living_room_tv     # EDIT: your two Wake on LAN buttons
+                  - button.wake_gaming_pc          # EDIT
+              continue_on_error: true
+            - delay: "00:00:02"
+
+automation:
+  - id: controller_wake
+    alias: "Controller wake: PC and TV on"
+    mode: single              # anything heard while this runs is the same press
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id: event.controller_wake_controller_turned_on
+        id: board
+      - trigger: event
+        event_type: controller_wake_pad_on
+        id: server
+    conditions:
+      - condition: state
+        entity_id: input_boolean.controller_wake_paused
+        state: "off"
+      - condition: or
+        conditions:
+          # A press from just now, not the board coming back online with an old one
+          - condition: template
+            value_template: >
+              {{ trigger.id == 'board'
+                 and trigger.to_state is not none
+                 and as_datetime(trigger.to_state.state, none) is not none
+                 and (now() - as_datetime(trigger.to_state.state)).total_seconds() < 15 }}
+          # Pads try to reconnect when the PC goes to sleep: wait a minute first
+          - condition: and
+            conditions:
+              - condition: trigger
+                id: server
+              - condition: state
+                entity_id: binary_sensor.gaming_pc     # EDIT: the PC's Ping sensor
+                state: "off"
+                for: "00:01:00"
+    actions:
+      - action: script.gaming_time
+      - delay: "00:00:30"

@@ -84,18 +84,18 @@ script:
       message:
         description: What to say
         required: true
-        selector: {text: {}}
+        selector: {text: }
       ask:
         description: Listen for a reply afterwards
         default: false
-        selector: {boolean: {}}
-      context:
+        selector: {boolean: }
+      reason:
         description: Hidden note for Claude about why it is asking (used with ask)
-        selector: {text: {}}
+        selector: {text: }
       urgent:
         description: Speak even during quiet hours
         default: false
-        selector: {boolean: {}}
+        selector: {boolean: }
     sequence:
       - variables:
           occupied: "{{ state_attr('sensor.jarvis_occupied_speakers', 'speakers') or [] }}"
@@ -121,7 +121,7 @@ script:
                   entity_id: "{{ speakers[0] }}"
                 data:
                   start_message: "{{ message }}"
-                  extra_system_prompt: "{{ context | default('') }}"
+                  extra_system_prompt: "{{ reason | default('') }}"
           - conditions:
               - condition: template
                 value_template: "{{ speakers | count > 0 }}"
@@ -148,7 +148,7 @@ script:
       fact:
         description: The thing to remember, as a self-contained sentence
         required: true
-        selector: {text: {}}
+        selector: {text: }
     sequence:
       - action: todo.add_item
         target: {entity_id: todo.jarvis_memory}
@@ -233,7 +233,7 @@ automation:
           message: >
             {{ states('input_text.jarvis_title') | capitalize }}, {{ trigger.calendar_event.summary }}
             starts in ten minutes. Anything you need before then?
-          context: >
+          reason: >
             You just reminded the user that "{{ trigger.calendar_event.summary }}"
             starts in 10 minutes{{ ' at ' ~ trigger.calendar_event.location if trigger.calendar_event.location }}.
             If they ask for help getting ready, act on it. If they say no, just acknowledge briefly.

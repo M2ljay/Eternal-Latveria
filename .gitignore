@@ -11,6 +11,10 @@ homeassistant/*
 !homeassistant/scenes.yaml
 !homeassistant/secrets.yaml.example
 !homeassistant/packages/
+!homeassistant/custom_components/
+homeassistant/custom_components/*
+!homeassistant/custom_components/controller_wake/
+__pycache__/
 mosquitto/data/
 mosquitto/log/
 zigbee2mqtt/*
@@ -19,3 +23,8 @@ matter/
 protonmail/
 voice/
 music-assistant/
+
+# ESPHome builds
+esphome/.esphome/
+esphome/.gitignore
+esphome/secrets.yaml
