@@ -1,0 +1,133 @@
+# Core's Jarvis hub on the TV (Core 2.5.0): the phone confirm for locks, the garage and the alarm.
+# Setup and how it works: docs/core-hub.md
+#
+# Core shows only what you give the "Core" label (Settings > Areas, labels & zones > Labels).
+# Core never switches a lock, a garage door or the alarm, and neither does a voice request.
+# On those tiles, A on the TV calls this script with the entity; the script asks the household's
+# phones (notify.household, hub_settings.yaml), and only a tap on a phone does it. Unlocking a lock and
+# opening a garage go through request_unlock (security.yaml), the one way to do those. Locking, closing
+# and the alarm wait here for a tap; no tap within two minutes, nothing happens.
+
+script:
+  core_phone_confirm:
+    alias: "Core: confirm on the phone"
+    description: >
+      Asks the phone to confirm a lock, garage door or alarm change that was asked for from
+      Core on the TV. Only the phone's tap acts.
+    icon: mdi:cellphone-key
+    mode: parallel
+    max: 3
+    max_exceeded: silent
+    fields:
+      target_entity:
+        description: The lock, garage door or alarm panel shown on the TV
+        required: true
+        selector:
+          entity:
+            domain:
+              - lock
+              - cover
+              - alarm_control_panel
+    variables:
+      target: "{{ target_entity | default('') | string }}"
+      domain: "{{ target.split('.')[0] if '.' in target else '' }}"
+      # Blinds aren't security; Core switches those itself. Every other cover counts as a door.
+      allowed: >
+        {{ domain in ['lock', 'alarm_control_panel']
+           or (domain == 'cover'
+               and state_attr(target, 'device_class') not in ['blind', 'shade', 'curtain', 'awning', 'shutter']) }}
+      now_state: "{{ states(target) }}"
+      want: >
+        {% if domain == 'lock' %}{{ 'lock' if now_state in ['unlocked', 'open', 'opening'] else 'unlock' }}
+        {%- elif domain == 'cover' %}{{ 'close' if now_state in ['open', 'opening'] else 'open' }}
+        {%- else %}{{ 'disarm' if now_state.startswith('armed') or now_state in ['triggered', 'arming', 'pending'] else 'arm_away' }}{% endif %}
+      name: "{{ state_attr(target, 'friendly_name') or target }}"
+      code_needed: "{{ domain == 'alarm_control_panel' and state_attr(target, 'code_format') is not none }}"
+      tag: "core-confirm-{{ target | replace('.', '-') }}"
+    sequence:
+      # This run's own button names. They belong here: a script's top-level
+      # variables are worked out before Home Assistant gives the run its context.
+      - variables:
+          tap: "CORE_CONFIRM_{{ context.id }}"
+          skip: "CORE_SKIP_{{ context.id }}"
+
+      - condition: template
+        value_template: "{{ allowed and now_state not in ['unavailable', 'unknown'] }}"
+
+      # An alarm that needs its code can't be confirmed with a tap: say so and stop.
+      - if:
+          - condition: template
+            value_template: "{{ code_needed }}"
+        then:
+          - action: notify.household
+            data:
+              title: "{{ name }}"
+              message: "Core asked about the alarm from the TV. It needs its code, so use the alarm's own app."
+              data:
+                tag: "{{ tag }}"
+          - stop: "The alarm needs its code"
+
+      # Unlocking and opening a door: only ever through request_unlock (security.yaml).
+      - if:
+          - condition: template
+            value_template: "{{ want in ['unlock', 'open'] }}"
+        then:
+          - action: script.request_unlock
+            data:
+              lock: "{{ target }}"
+          - stop: "Sent to request_unlock"
+
+      - action: notify.household
+        data:
+          title: "{{ name }}"
+          message: >
+            {{ name }} is {{ now_state | replace('_', ' ') }}. Core asked to {{ want | replace('_', ' ') }} it from the TV.
+          data:
+            tag: "{{ tag }}"
+            ttl: 0
+            priority: high
+            actions:
+              - action: "{{ tap }}"
+                title: "{{ want | replace('_', ' ') | capitalize }}"
+                authenticationRequired: true    # iPhone: needs Face ID / passcode
+                destructive: "{{ want == 'disarm' }}"
+              - action: "{{ skip }}"
+                title: "Leave it"
+
+      # Only this prompt's own buttons count; anything else on the phone doesn't.
+      - wait_for_trigger:
+          - trigger: event
+            event_type: mobile_app_notification_action
+            event_data:
+              action: "{{ tap }}"
+          - trigger: event
+            event_type: mobile_app_notification_action
+            event_data:
+              action: "{{ skip }}"
+        timeout: "00:02:00"
+        continue_on_timeout: false
+
+      - condition: template
+        value_template: "{{ wait.trigger is not none and wait.trigger.event.data.action == tap }}"
+
+      - choose:
+          - conditions: "{{ want == 'lock' }}"
+            sequence:
+              - action: lock.lock
+                target:
+                  entity_id: "{{ target }}"
+          - conditions: "{{ want == 'close' }}"
+            sequence:
+              - action: cover.close_cover
+                target:
+                  entity_id: "{{ target }}"
+          - conditions: "{{ want == 'arm_away' }}"
+            sequence:
+              - action: alarm_control_panel.alarm_arm_away
+                target:
+                  entity_id: "{{ target }}"
+          - conditions: "{{ want == 'disarm' }}"
+            sequence:
+              - action: alarm_control_panel.alarm_disarm
+                target:
+                  entity_id: "{{ target }}"

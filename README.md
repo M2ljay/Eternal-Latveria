@@ -33,6 +33,7 @@ brief. Security actions (unlock, garage, alarm) always need a tap on your phone.
 | `docs/dashboard.md` | The Jarvis HUD dashboard: mockup link, boards, look |
 | `docs/controller-wake.md` | Turning on a game controller wakes the PC and the TV |
 | `docs/platforms.md` | Using the house from iOS, Android, Windows, Linux, macOS, SteamOS |
+| `docs/core-hub.md` | Core's Jarvis hub on the TV: the Core label, and the phone confirm for locks, the garage and the alarm |
 | `docs/handoff.md` | Where things stand right now and what's next |
 | `docs/backlog.md` | Open questions and ideas not yet decided |
 | `docs/decisions.md` | Why things are the way they are |
