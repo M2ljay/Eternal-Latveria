@@ -177,6 +177,8 @@ debug automations by talking to you.
   their values in the package YAML files under `homeassistant/packages/`, then
   Developer tools > YAML > reload. Their `initial:` values override UI changes
   at every restart, so a change made only in Settings > Helpers won't last.
+  The car's helpers (`car.yaml`) are the exception: they have no `initial:`, so
+  set them in Settings > Helpers.
   (On/off toggles like guest mode can be flipped in the UI for the moment.)
 - The day follows **sleep mode**: "Goodnight" turns it on, "Good morning" turns it off
   and brings the morning brief. Quiet hours follow it too (fallback window in `jarvis.yaml`).
