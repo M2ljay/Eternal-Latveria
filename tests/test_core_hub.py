@@ -10,6 +10,7 @@ from pathlib import Path
 
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.setup import async_setup_component
 from homeassistant.util.yaml import load_yaml_dict
 import pytest
@@ -83,7 +84,8 @@ async def test_only_the_phones_tap_locks(hass, hub):
     confirm, leave = buttons(hub["notify"][0])
     assert confirm.startswith("CORE_CONFIRM_") and leave.startswith("CORE_SKIP_")
     await tap(hass, confirm)
-    assert [call.data["entity_id"] for call in hub["lock"]] == ["lock.front_door"]
+    assert len(hub["lock"]) == 1
+    assert hub["lock"][0].data["entity_id"] in ("lock.front_door", ["lock.front_door"])  # depends on the version
 
 
 async def test_leave_it_does_nothing(hass, hub):
@@ -111,6 +113,14 @@ async def test_no_tap_in_two_minutes_does_nothing(hass, hub, freezer: FrozenDate
     await settle()
     await tap(hass, confirm)  # too late
     assert hub["close"] == []
+
+
+async def test_a_phone_that_cant_be_reached_does_nothing(hass, hub):
+    async_mock_service(hass, "notify", PHONE, raise_exception=HomeAssistantError("no phone"))
+    hass.states.async_set("lock.front_door", "unlocked", {"friendly_name": "Front door"})
+    await ask(hass, "lock.front_door")
+    assert hass.states.get("script.core_phone_confirm").state == "off"  # stopped, not waiting
+    assert hub["lock"] == []
 
 
 async def test_only_security_entities_are_asked_about(hass, hub):

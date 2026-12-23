@@ -43,10 +43,14 @@ script:
         {%- else %}{{ 'disarm' if now_state.startswith('armed') or now_state in ['triggered', 'arming', 'pending'] else 'arm_away' }}{% endif %}
       name: "{{ state_attr(target, 'friendly_name') or target }}"
       code_needed: "{{ domain == 'alarm_control_panel' and state_attr(target, 'code_format') is not none }}"
-      tap: "CORE_CONFIRM_{{ context.id }}"
-      skip: "CORE_SKIP_{{ context.id }}"
       tag: "core-confirm-{{ target | replace('.', '-') }}"
     sequence:
+      # This run's own button names. They belong here: a script's top-level
+      # variables are worked out before Home Assistant gives the run its context.
+      - variables:
+          tap: "CORE_CONFIRM_{{ context.id }}"
+          skip: "CORE_SKIP_{{ context.id }}"
+
       - condition: template
         value_template: "{{ allowed and now_state not in ['unavailable', 'unknown'] }}"
 
