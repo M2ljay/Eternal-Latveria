@@ -44,10 +44,11 @@ thing exists.
    microphone doesn't work over plain `http://`.
 2. Don't add the iPad to `notify.household`: that group gets the unlock
    confirmations.
-3. Install **Voice Satellite** (HACS), name the satellite `Kitchen iPad`, and
+3. Install **Voice Satellite** from **Settings > Marketplace**, name the satellite `Kitchen iPad`, and
    choose it on the iPad.
-4. In Voice Satellite's settings turn on **Hide on-screen countdown**, because
-   the screen shows its own timers. For Jarvis's look, set the theme to dark
+4. In Voice Satellite's settings turn on **Hide on-screen countdown** and turn
+   its screensaver off, because the kitchen screen shows its own timers and has
+   its own night clock. For Jarvis's look, set the theme to dark
    and paste the block at the end of this page into **Custom CSS**.
 5. In the app's settings, under **Companion app > Kiosk mode**, turn it on and
    keep the screen awake, with **Kitchen screen** as the page.
