@@ -5,10 +5,10 @@ made that someone (or a future Claude session) might otherwise undo.
 
 | Date | Decision | Why |
 |---|---|---|
-| 2026-12-23 | Core's TV shows only entities with the Core label. Locks, the garage and the alarm are confirmed only by a tap on a phone (script.core_phone_confirm); unlocking and opening go through request_unlock, never Core or voice | Vonn's yes to the Core 2.4.0 review (Jarvis Home tiles); security stays where it can be confirmed. |
 | 2026-12-10 | The home is named Latveria; Jarvis is the assistant that runs it, not the home's name (reverses the earlier plan to run everything under the Jarvis name and logo) | The home needed its own identity, separate from its steward. |
 | 2026-12-10 | Homes are "Latveria Mark I", "Latveria Mark II" and so on; this apartment is Latveria Mark I | Keeps the suit-mark numbering under the new name. |
 | 2026-12-10 | Repository renamed from M2ljay/Aincrad to M2ljay/Eternal-Latveria; Aincrad is now only the VR branch of the Eternal family | Ends the overlap between the home and VR names. |
+| 2026-12-23 | Core's TV shows only entities with the Core label. Locks, the garage and the alarm are confirmed only by a tap on a phone (script.core_phone_confirm); unlocking and opening go through request_unlock, never Core or voice | Vonn's yes to the Core 2.4.0 review (Jarvis Home tiles); security stays where it can be confirmed. |
 | 2026-12-10 | Eternal family branches: Core, Aincrad (VR), Sunny, Netrunner, Jarvis and Latveria; Latveria and Jarvis are separate branches | Family hierarchy, recorded in the Core guide. |
 | 2026-12-10 | The travel branch is Sunny (Eternal Sunny), renamed from Log Pose; it covers everything on the go, including the AYN Thor and AYN Portal handhelds, and keeps the Log Pose logo | Log Pose stays as its symbol and One Piece tie. |
 | 2026-11-23 | Bathroom décor theme: Van Gogh x Samurai Champloo ("ukiyo-e meets brushstrokes meets beats"); device plan unchanged | User's choice. |
