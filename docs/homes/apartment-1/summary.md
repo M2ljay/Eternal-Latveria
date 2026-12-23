@@ -47,7 +47,7 @@ Each phase works on its own. Spread it out however suits.
 
 ## Software, alongside phase 1 (free)
 
-1. Server prep (`docs/server.md`): grow the disk, Bluetooth, clone to `/srv/aincrad`.
+1. Server prep (`docs/server.md`): grow the disk, Bluetooth, clone to `/srv/latveria`.
 2. Home Assistant up (`docs/setup.md`), Anthropic agents, local voice.
 3. Backups (`docs/backups.md`), then the Proton Drive upload once `proton-drive --help` is shared.
 4. Tailscale on the server, both phones and the Steam Frame.

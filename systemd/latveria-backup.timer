@@ -1,5 +1,5 @@
 [Unit]
-Description=Run the Aincrad backup nightly
+Description=Run the Latveria backup nightly
 
 [Timer]
 OnCalendar=*-*-* 03:30

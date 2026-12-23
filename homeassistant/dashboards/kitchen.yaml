@@ -19,9 +19,9 @@ views:
         # The line under the date. Calendars it may read:
         calendars:
           - calendar.remember                             # same as input_text.hub_calendar
-          - calendar.appointments                         # EDIT: the calendar with your work shifts
+          - calendar.work                                 # the calendar with your work shifts
         departure: sensor.car_next_departure              # "Leave by", from packages/car.yaml
-        weather: weather.forecast_home
+        weather: weather.home
 
         # Up to three lights. Each is a whole room (area), one light (entity),
         # or several (entity: [light.a, light.b]).
@@ -41,6 +41,8 @@ views:
 
         # The first one that's playing is shown.
         players:
-          - media_player.living_room                      # EDIT: your speakers and TV
+          - media_player.shield
+          - media_player.onn_4k_streaming_box
+          - media_player.living_room_lg_c9
         goodnight: script.goodnight
         sleep_mode: input_boolean.sleep_mode              # on = the dim night clock

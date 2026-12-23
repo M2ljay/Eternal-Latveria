@@ -25,12 +25,12 @@ thing exists.
 ## Setup
 
 1. On the server, in the repo's folder: `git pull`, then
-   `docker compose restart homeassistant`. It has to be a restart: Home
-   Assistant only notices the new `www` folder when it starts.
+   `docker compose up -d --force-recreate homeassistant`. Home Assistant only
+   notices the new `www` folder when it starts.
 2. In Home Assistant, **Settings > Devices & services > Add integration**: add
    **Shopping list**, and a **Local to-do** list named `Reminders`.
-3. Check the `# EDIT` lines in the two dashboard files: your shift calendar,
-   the under-cabinet light, your speakers and TV. Give the kitchen and
+3. Check the two dashboard files: your shift calendar, the under-cabinet light
+   (`# EDIT`), your speakers and TV. Give the kitchen and
    living-room lights their areas, since the tiles go by room.
 4. "Leave by", the car tile and the warm-up come from `packages/car.yaml`.
    Without it the screens show the calendar's start time instead, and no car.

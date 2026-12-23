@@ -11,9 +11,9 @@ views:
         list: todo.reminders                              # a Local To-do list named "Reminders"
         calendars:
           - calendar.remember                             # same as input_text.hub_calendar
-          - calendar.appointments                         # EDIT: the calendar with your work shifts
+          - calendar.work                                 # the calendar with your work shifts
         departure: sensor.car_next_departure              # "Leave by", from packages/car.yaml
-        weather: weather.forecast_home
+        weather: weather.home
         car: sensor.car_battery                           # from packages/car.yaml
 
         # From packages/screens.yaml; no need to change these.

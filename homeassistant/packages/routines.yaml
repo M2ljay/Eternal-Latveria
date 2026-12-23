@@ -16,7 +16,7 @@ script:
       - action: cover.close_cover
         target: {entity_id: all}
         continue_on_error: true
-      - event: aincrad_goodnight      # rooms hook their own extras onto this
+      - event: latveria_goodnight      # rooms hook their own extras onto this
         event_data: {}
       - action: lock.lock
         target: {entity_id: all}
@@ -50,7 +50,7 @@ script:
           - action: cover.open_cover
             target: {entity_id: "{{ covers }}"}
             continue_on_error: true
-      - event: aincrad_good_morning
+      - event: latveria_good_morning
         event_data: {}
 
 automation:
@@ -87,7 +87,7 @@ automation:
         data: {hours: 16}
         response_variable: agenda
       - action: weather.get_forecasts
-        target: {entity_id: weather.forecast_home}
+        target: {entity_id: weather.home}
         data: {type: daily}
         response_variable: wx
       - action: calendar.get_events            # Bills: used in the brief only
@@ -125,7 +125,7 @@ automation:
             any; and a one-line overnight report (the backup, any power cuts,
             anything open or unlocked), saying "all quiet" if nothing needs
             attention. End with one practical note if there is one.
-            Weather: {{ wx['weather.forecast_home'].forecast[:1] | tojson }}
+            Weather: {{ wx['weather.home'].forecast[:1] | tojson }}
             Calendar: {{ agenda | tojson }}
             Bills due within 3 days: {{ bills | tojson }}
             Overnight: {{ overnight | tojson }}

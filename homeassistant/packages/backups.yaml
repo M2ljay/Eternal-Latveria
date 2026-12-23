@@ -17,7 +17,7 @@ automation:
     alias: "Backup: record nightly result"
     triggers:
       - trigger: webhook
-        webhook_id: aincrad-backup
+        webhook_id: latveria-backup
         allowed_methods: [POST]
         local_only: true
     actions:
@@ -39,7 +39,7 @@ automation:
               title: Backup failed
               message: >
                 Last night's backup failed: {{ trigger.json.message }}.
-                Details: journalctl -u aincrad-backup -n 50
+                Details: journalctl -u latveria-backup -n 50
 
   - id: backup_stale
     alias: "Backup: none in 36 hours"
@@ -57,4 +57,4 @@ automation:
           message: >
             The last successful backup was
             {{ states('input_datetime.last_backup_ok') }}. Check the timer:
-            systemctl status aincrad-backup.timer
+            systemctl status latveria-backup.timer

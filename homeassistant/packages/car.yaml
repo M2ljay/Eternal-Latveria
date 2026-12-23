@@ -1,9 +1,9 @@
 # Car: low-charge reminder, warm car before work, lights on arrival.
 #
 # Built for a Tesla on the Teslemetry integration, but only the block
-# directly below names the car's entities, so another car integration works
-# by changing those lines. Until they're filled in, the package loads and
-# simply does nothing.
+# directly below looks up the car's entities, so another car integration works
+# by changing those lines. Without a car, the package loads and simply does
+# nothing.
 #
 # There is no charger at home: nothing here asks to plug in, and the warm-up
 # runs on the car's own battery, so it stands down when the charge is low.
@@ -17,26 +17,32 @@
 # starting thresholds once; the schedule is left for you to enter.
 
 # ---------------------------------------------------------------------------
-# EDIT: the car's entities, in this one place.
-# Teslemetry names entities after the car's name in the Tesla app: a car
-# called "Tessa" gives sensor.tessa_battery_level, sensor.tessa_battery_range,
-# device_tracker.tessa_location, climate.tessa_climate and
-# sensor.tessa_outside_temperature. Check them under Settings > Devices &
-# services > Teslemetry > the car, then replace "my_tesla" below.
+# The car's entities, found in this one place. Teslemetry names them after the
+# car's name in the Tesla app (sensor.<car>_battery_level and so on), so they
+# are looked up by their endings: the car's name stays out of this repo, and
+# renaming the car breaks nothing. Looked up again every minute (now()),
+# because Teslemetry can start after this does. With two cars, or another
+# integration, put the entity IDs here instead.
 # ---------------------------------------------------------------------------
 template:
   - sensor:
       - name: Car entities
         unique_id: car_entities
         icon: mdi:car-cog
-        state: "{{ 'ready' if states(this.attributes.get('battery', '')) not in ['unknown', 'unavailable'] else 'not found' }}"
+        state: "{{ 'ready' if states(this.attributes.get('battery') or '') not in ['unknown', 'unavailable'] else 'not found' }}"
         attributes:
-          battery: sensor.my_tesla_battery_level              # EDIT
-          range: sensor.my_tesla_battery_range                # EDIT
-          location: device_tracker.my_tesla_location          # EDIT
-          climate: climate.my_tesla_climate                   # EDIT
-          outside_temp: sensor.my_tesla_outside_temperature   # EDIT (fallback if the weather entity is missing)
-          weather: weather.forecast_home                      # the home weather, used first for "is it cold"
+          battery: >
+            {% set t = now() %}{{ integration_entities('teslemetry') | select('search', '^sensor[.].+_battery_level$') | first | default('') }}
+          range: >
+            {% set t = now() %}{{ integration_entities('teslemetry') | select('search', '^sensor[.].+_estimate_battery_range$') | first | default('') }}
+          location: >
+            {% set t = now() %}{{ integration_entities('teslemetry') | select('search', '^device_tracker[.].+_location$') | first | default('') }}
+          climate: >
+            {% set t = now() %}{{ integration_entities('teslemetry') | select('search', '^climate[.].+_climate$') | first | default('') }}
+          # used only if the weather entity below is missing
+          outside_temp: >
+            {% set t = now() %}{{ integration_entities('teslemetry') | select('search', '^sensor[.].+_outside_temperature$') | first | default('') }}
+          weather: weather.home                               # the home weather, used first for "is it cold"
           welcome_area: living_room                           # EDIT: lights that come on when the car arrives
 
   # Stand-ins for the car's entities, so everything below has fixed names.

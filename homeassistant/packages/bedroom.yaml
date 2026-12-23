@@ -221,7 +221,7 @@ automation:
     alias: "Bedroom: goodnight extras"
     triggers:
       - trigger: event
-        event_type: aincrad_goodnight
+        event_type: latveria_goodnight
     actions:
       - action: button.press           # HASS.Agent on the ROG Flow Z13
         target: {entity_id: button.flow_z13_sleep}           # EDIT

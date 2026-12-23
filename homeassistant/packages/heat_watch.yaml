@@ -52,7 +52,7 @@ automation:
       - variables:
           temp: "{{ states('sensor.indoor_temperature') }}"
           coldest: "{{ state_attr('sensor.indoor_temperature', 'coldest') }}"
-          outside: "{{ state_attr('weather.forecast_home', 'temperature') }}"
+          outside: "{{ state_attr('weather.home', 'temperature') }}"
       - action: todo.add_item
         target: {entity_id: todo.heat_log}
         data:

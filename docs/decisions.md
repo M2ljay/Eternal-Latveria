@@ -5,6 +5,8 @@ made that someone (or a future Claude session) might otherwise undo.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-23 | The home's server folder, containers, backup job, key and events are named Latveria too, and the HUD drops "Town of Beginnings" and "CARDINAL"; only the VR session keeps "Link start" and "LOG OUT" (narrows 2026-11-23) | Vonn's call: nothing in the smart home is called Aincrad any more; that name belongs to the VR branch alone. |
+| 2026-12-23 | The car's entities and the Wake on LAN buttons are looked up through their integrations, not listed by name | The repo is public: the car's name and the PC's hardware address stay out of it, and renaming either breaks nothing. |
 | 2026-12-21 | Writer agent moved from Opus 5.5 to Opus 5.6 (`claude-opus-5-6`); effort Low and no tools stay. The voice agent stays on Haiku 5.5 | User's choice: keep to the newest version within the same model family. Same price. Set in the Home Assistant UI, not in YAML. |
 | 2026-12-10 | The home is named Latveria; Jarvis is the assistant that runs it, not the home's name (reverses the earlier plan to run everything under the Jarvis name and logo) | The home needed its own identity, separate from its steward. |
 | 2026-12-21 | Controllers wake the gaming PC and the TV through Home Assistant and Wake-on-LAN, not through Windows | The PC's Bluetooth can't wake it (Windows greys the option out); the network can. |
@@ -50,10 +52,10 @@ made that someone (or a future Claude session) might otherwise undo.
 | 2026-11-22 | Living-room WLED: one controller for the behind-TV strip (~3.5 m for the 55" C9), shelf back edges and Doom's eyes; Infinity Gauntlet stones on their own SMLIGHT SLWF-03 with Pimoroni LED wire, one segment per stone, no soldering | Themed lighting from two controllers. |
 | 2026-11-22 | V3 battery capped at 80% in the BIOS | Linux has no charge threshold for this device. Check it again after any BIOS update or reset to defaults. |
 | 2026-11-22 | Power-cut detection from the V3's charger (`/sys/class/power_supply/ACAD/online`); the V3 stays on a wall outlet, not the UPS | The charger going offline is the power-cut signal; on the UPS it would never drop. The V3's own battery carries it through outages. |
-| 2026-11-22 | Server pulls the repo with a read-only deploy key (`~/.ssh/aincrad_deploy`) | The server can fetch updates but never push. |
+| 2026-11-22 | Server pulls the repo with a read-only deploy key (`~/.ssh/latveria_deploy`) | The server can fetch updates but never push. |
 | 2026-11-22 | Jarvis agent: Haiku 5.5, effort Low, web search on, web fetch and code execution off. Writer: Opus 5.5, effort Low, no tools | Fast, cheap voice replies with live answers; the writer only composes from data it's given. |
 | 2026-11-22 | Jarvis uses only the Google calendar "Remember" (`calendar.remember`) | User's choice. |
-| 2026-11-22 | Proton Drive CLI 0.9.0 with a headless keyring; password in `/etc/aincrad-keyring-pass` (root, 600); uploads to `/my-files/Backups/serverv3` | Lets the nightly backup upload from a systemd timer with no desktop session. |
+| 2026-11-22 | Proton Drive CLI 0.9.0 with a headless keyring; password in `/etc/latveria-keyring-pass` (root, 600); uploads to `/my-files/Backups/serverv3` | Lets the nightly backup upload from a systemd timer with no desktop session. |
 | 2026-11-22 | Home Assistant reverse-proxy trust set in the UI (Settings > System > Network), not YAML | The YAML `http:` proxy options are deprecated since 2026.8. |
 | 2026-11-22 | Helper values are set in package YAML, not the UI | `initial:` overrides UI changes at every restart. |
 | 2026-11-21 | Self-cleaning litter box: Litter-Robot 4 | Best Home Assistant integration of any self-cleaning box (visits, drawer, faults, cat weight). Cloud exception: no self-cleaning box is local, and it keeps working offline. |

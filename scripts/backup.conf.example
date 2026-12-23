@@ -1,10 +1,9 @@
-# Copy to /etc/aincrad-backup.conf (root-only):
-#   sudo install -m 600 scripts/backup.conf.example /etc/aincrad-backup.conf
+# Copy to /etc/latveria-backup.conf (root-only):
+#   sudo install -m 600 scripts/backup.conf.example /etc/latveria-backup.conf
 
 BACKUP_DIR=/srv/backups      # local copies (internal SSD); off-site copy goes to Proton
 KEEP_LOCAL=14
 ROMM_DIR=/srv/romm
-AINCRAD_DIR=/srv/aincrad
 ROMM_DB_CONTAINER=romm-db
 
 # The account that is logged in to the Proton Drive CLI (the session is per user).
@@ -13,8 +12,8 @@ REMOTE_DIR=/my-files/Backups/serverv3
 
 # --- Off-site upload --------------------------------------------------------
 # Proton Drive CLI 0.9.0 with a headless keyring; the keyring password is in
-# /etc/aincrad-keyring-pass (root, mode 600). The working upload() lives in
-# /etc/aincrad-backup.conf on serverv3.
+# /etc/latveria-keyring-pass (root, mode 600). The working upload() lives in
+# /etc/latveria-backup.conf on serverv3.
 # PENDING: copy that working upload() here so the repo matches the server.
 # The script calls upload "<archive path>" and treats a non-zero exit as failure.
 #
