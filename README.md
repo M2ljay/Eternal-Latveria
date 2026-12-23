@@ -45,6 +45,7 @@ brief. Security actions (unlock, garage, alarm) always need a tap on your phone.
 | `docs/backups.md` | Nightly backups of RomM and Home Assistant to Proton Drive |
 | `docs/server.md` | The Minisforum V3 server: prep, Wi-Fi, remote access, backups |
 | `scripts/check-host.sh` | Checks whether a machine can run this |
+| `scripts/rename-home.sh` | Renames the server folder and all that points at it; checks first, and can go back |
 
 ## Jarvis
 

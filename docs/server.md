@@ -3,7 +3,7 @@
 Ubuntu Server 26.04, Ryzen 7 8840U, 32 GB RAM, Wi-Fi only, at 192.168.1.109.
 RomM already runs there on port 8080. Plenty of power for this stack.
 
-## Before installing Aincrad (one-time, ~10 min)
+## Before installing Latveria (one-time, ~10 min)
 
 All commands over SSH on the server.
 
@@ -21,12 +21,16 @@ All commands over SSH on the server.
    ```
 3. **Clone onto the internal SSD**, not the external drive:
    ```bash
-   sudo mkdir -p /srv/aincrad && sudo chown "$USER": /srv/aincrad
-   git clone https://github.com/M2ljay/Aincrad.git /srv/aincrad
+   sudo mkdir -p /srv/latveria && sudo chown "$USER": /srv/latveria
+   git clone https://github.com/M2ljay/Eternal-Latveria.git /srv/latveria
    ```
-   Then continue with Phase 1 in setup.md from inside `/srv/aincrad`.
+   Then continue with Phase 1 in setup.md from inside `/srv/latveria`.
    The server pulls updates with a read-only GitHub deploy key
-   (`~/.ssh/aincrad_deploy`), so it can fetch but never push.
+   (`~/.ssh/latveria_deploy`), so it can fetch but never push.
+
+The folder's name is also the name of the containers' project, the backup job
+and the key above. To change it, run `sudo scripts/rename-home.sh <new name>`
+from the folder: it checks first and changes nothing until you add `--go`.
 
 ## Wi-Fi only: what it means
 

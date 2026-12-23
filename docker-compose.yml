@@ -1,5 +1,5 @@
-# Aincrad home stack. Runs alongside RomM on the same box; nothing here touches RomM.
-# Clone this repo to /srv/aincrad (internal SSD). Do NOT put it on /mnt/storage:
+# Latveria home stack. Runs alongside RomM on the same box; nothing here touches RomM.
+# Clone this repo to /srv/latveria (internal SSD). Do NOT put it on /mnt/storage:
 # that drive is external, nearly full, and mounted with nofail.
 #
 # Ports used on the host:

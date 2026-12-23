@@ -24,11 +24,11 @@ tried in this house yet.
 
 ## Part 1: one button for both (no new hardware)
 
-1. In Home Assistant, open each Wake on LAN button's settings (the cog) and set
-   its entity ID to `button.wake_gaming_pc` and `button.wake_living_room_tv`.
+1. In Home Assistant, add **Wake on LAN** twice, for the PC and for the TV.
+   Their buttons are found by themselves, whatever they're called.
 2. On the server:
    ```bash
-   cd /srv/aincrad
+   cd /srv/latveria
    git pull
    docker compose pull homeassistant
    docker compose up -d homeassistant

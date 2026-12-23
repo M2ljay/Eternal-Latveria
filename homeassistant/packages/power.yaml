@@ -56,7 +56,7 @@ automation:
     alias: "Power: reset overnight count at goodnight"
     triggers:
       - trigger: event
-        event_type: aincrad_goodnight
+        event_type: latveria_goodnight
     actions:
       - action: counter.reset
         target: {entity_id: counter.power_cuts_overnight}

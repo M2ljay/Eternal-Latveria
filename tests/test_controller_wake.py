@@ -11,17 +11,27 @@ import shutil
 from unittest.mock import patch
 
 from freezegun.api import FrozenDateTimeFactory
+from homeassistant.components.button import ButtonEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from homeassistant.util.yaml import load_yaml_dict
 import pytest
-from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
+from pytest_homeassistant_custom_component.common import (
+    MockEntityPlatform,
+    async_fire_time_changed,
+    async_mock_service,
+)
 
 HA = Path(__file__).parent.parent / "homeassistant"
 BOARD = "event.controller_wake_controller_turned_on"
 PC = "binary_sensor.gaming_pc"
 PAD = "AA:BB:CC:DD:EE:FF"
+# Buttons in the house, by the integration they come from.
+BUTTONS = {
+    "wake_on_lan": ["button.living_room_tv", "button.wake_on_lan_aa_bb_cc_dd_ee_ff"],
+    "homekit_controller": ["button.living_room_tv_identify"],
+}
 
 
 @pytest.fixture
@@ -29,6 +39,12 @@ async def wake(hass: HomeAssistant, enable_custom_integrations):
     """The package, with a pretend Bluetooth radio and Wake on LAN buttons."""
     package = await hass.async_add_executor_job(load_yaml_dict, HA / "packages/controller_wake.yaml")
     presses = async_mock_service(hass, "button", "press")
+    for integration, names in BUTTONS.items():
+        platform = MockEntityPlatform(hass, domain="button", platform_name=integration)
+        entities = [ButtonEntity() for _ in names]
+        for entity, name in zip(entities, names):
+            entity.entity_id = name
+        await platform.async_add_entities(entities)
     listeners: dict[str, object] = {}
 
     def register(_hass, heard, address):
@@ -76,7 +92,7 @@ async def test_board_press_wakes_both(hass, wake, freezer):
     await settle()
     await advance(hass, freezer, 10)
     assert len(presses) == 3
-    assert presses[0].data["entity_id"] == ["button.wake_living_room_tv", "button.wake_gaming_pc"]
+    assert presses[0].data["entity_id"] == BUTTONS["wake_on_lan"]
     board_press(hass)  # still within the same half minute
     await advance(hass, freezer, 10)
     assert len(presses) == 3

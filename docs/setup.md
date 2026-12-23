@@ -6,7 +6,7 @@ Do the phases in order. Each one is usable on its own.
 
 Already confirmed: the server is Linux with Docker, so the stack runs as-is.
 Do the one-time steps in [server.md](server.md) (grow the disk, Bluetooth,
-clone to `/srv/aincrad`), then go to Phase 1.
+clone to `/srv/latveria`), then go to Phase 1.
 
 <details><summary>Checking a different machine</summary>
 
@@ -26,7 +26,7 @@ Claude. It shows whether the box can run the stack beside RomM:
 ## Phase 1: the hub (30 min)
 
 ```bash
-cd /srv/aincrad
+cd /srv/latveria
 cp .env.example .env                       # fill in TZ, MQTT password, coordinator IP
 cp homeassistant/secrets.yaml.example homeassistant/secrets.yaml
 docker compose run --rm mosquitto mosquitto_passwd -c -b /mosquitto/config/passwd "$MQTT_USER" "$MQTT_PASSWORD"

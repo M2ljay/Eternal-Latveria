@@ -1,25 +1,34 @@
 #!/usr/bin/env bash
 # Nightly backup of what can't be replaced on serverv3:
 #   - RomM: database dump, saves/states/uploads (assets), config, compose file
-#   - Aincrad: Home Assistant config + its own backups, Zigbee network, secrets
+#   - Latveria: Home Assistant config + its own backups, Zigbee network, secrets
 # Not included: the ROM library and BIOS files on /mnt/storage (large, and
 # rebuildable), Home Assistant's history database, downloaded voice models.
 #
-# Runs as root from systemd (aincrad-backup.timer). Settings: /etc/aincrad-backup.conf
+# Runs as root from systemd (latveria-backup.timer). Settings:
+# /etc/latveria-backup.conf, named after the folder this repo is in.
+# With --check it only says what it would use, and backs up nothing.
 # Result is reported to Home Assistant, which alerts on failure.
 set -Eeuo pipefail
 
-CONF=${AINCRAD_BACKUP_CONF:-/etc/aincrad-backup.conf}
+STACK_DIR=$(dirname "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")")
+CONF=${BACKUP_CONF:-/etc/$(basename "$STACK_DIR")-backup.conf}
 # shellcheck source=/dev/null
 [ -f "$CONF" ] && . "$CONF"
 
 BACKUP_DIR=${BACKUP_DIR:-/srv/backups}
 KEEP_LOCAL=${KEEP_LOCAL:-14}
 ROMM_DIR=${ROMM_DIR:-/srv/romm}
-AINCRAD_DIR=${AINCRAD_DIR:-/srv/aincrad}
 ROMM_DB_CONTAINER=${ROMM_DB_CONTAINER:-romm-db}
-HA_WEBHOOK=${HA_WEBHOOK:-http://127.0.0.1:8123/api/webhook/aincrad-backup}
+HA_WEBHOOK=${HA_WEBHOOK:-http://127.0.0.1:8123/api/webhook/latveria-backup}
 HOST_TAG=${HOST_TAG:-$(hostname -s)}
+
+if [ "${1:-}" = --check ]; then
+  echo "     backs up $STACK_DIR and $ROMM_DIR"
+  [ -f "$CONF" ] || { echo "     no settings file at $CONF"; exit 1; }
+  if declare -F upload >/dev/null; then echo "     copies go to Proton Drive"; else echo "     copies stay on this server"; fi
+  exit 0
+fi
 
 STAMP=$(date +%F)
 NAME="$HOST_TAG-$STAMP"
@@ -49,15 +58,15 @@ echo "== Archive"
 if command -v zstd >/dev/null; then EXT=tar.zst; COMPRESS=(zstd -T0 -q -10); else EXT=tar.gz; COMPRESS=(gzip -6); fi
 ARCHIVE="$BACKUP_DIR/$NAME.$EXT"
 paths=()
-for p in "$ROMM_DIR/assets" "$ROMM_DIR/config" "$ROMM_DIR/docker-compose.yml" "$AINCRAD_DIR"; do
+for p in "$ROMM_DIR/assets" "$ROMM_DIR/config" "$ROMM_DIR/docker-compose.yml" "$STACK_DIR"; do
   [ -e "$p" ] && paths+=("${p#/}") || echo "note: $p not found, skipped"
 done
 tar -C / -cf - \
-  --exclude="${AINCRAD_DIR#/}/.git" \
-  --exclude="${AINCRAD_DIR#/}/homeassistant/home-assistant_v2.db*" \
-  --exclude="${AINCRAD_DIR#/}/voice" \
-  --exclude="${AINCRAD_DIR#/}/protonmail" \
-  --exclude="${AINCRAD_DIR#/}/mosquitto/log" \
+  --exclude="${STACK_DIR#/}/.git" \
+  --exclude="${STACK_DIR#/}/homeassistant/home-assistant_v2.db*" \
+  --exclude="${STACK_DIR#/}/voice" \
+  --exclude="${STACK_DIR#/}/protonmail" \
+  --exclude="${STACK_DIR#/}/mosquitto/log" \
   "${paths[@]}" \
   -C "$WORK" romm-db.sql \
   | "${COMPRESS[@]}" > "$ARCHIVE.partial"

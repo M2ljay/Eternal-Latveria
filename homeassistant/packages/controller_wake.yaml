@@ -36,10 +36,11 @@ script:
           count: 3
           sequence:
             - action: button.press
+              # Every Wake on LAN button there is: today the PC and the TV. The
+              # PC's is named after its hardware address, which stays out of
+              # this repo. If you ever add a third, list the two you want here.
               target:
-                entity_id:
-                  - button.wake_living_room_tv     # EDIT: your two Wake on LAN buttons
-                  - button.wake_gaming_pc          # EDIT
+                entity_id: "{{ integration_entities('wake_on_lan') | select('match', 'button[.]') | list }}"
               continue_on_error: true
             - delay: "00:00:02"
 
