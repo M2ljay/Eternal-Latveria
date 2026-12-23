@@ -89,7 +89,7 @@ script:
         description: Listen for a reply afterwards
         default: false
         selector: {boolean: {}}
-      context:
+      reason:
         description: Hidden note for Claude about why it is asking (used with ask)
         selector: {text: {}}
       urgent:
@@ -121,7 +121,7 @@ script:
                   entity_id: "{{ speakers[0] }}"
                 data:
                   start_message: "{{ message }}"
-                  extra_system_prompt: "{{ context | default('') }}"
+                  extra_system_prompt: "{{ reason | default('') }}"
           - conditions:
               - condition: template
                 value_template: "{{ speakers | count > 0 }}"
@@ -233,7 +233,7 @@ automation:
           message: >
             {{ states('input_text.jarvis_title') | capitalize }}, {{ trigger.calendar_event.summary }}
             starts in ten minutes. Anything you need before then?
-          context: >
+          reason: >
             You just reminded the user that "{{ trigger.calendar_event.summary }}"
             starts in 10 minutes{{ ' at ' ~ trigger.calendar_event.location if trigger.calendar_event.location }}.
             If they ask for help getting ready, act on it. If they say no, just acknowledge briefly.
