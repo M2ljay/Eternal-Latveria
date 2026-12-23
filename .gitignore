@@ -20,6 +20,10 @@ mosquitto/log/
 zigbee2mqtt/*
 !zigbee2mqtt/configuration.yaml
 matter/
+!homeassistant/dashboards/
+!homeassistant/www/
+homeassistant/www/*
+!homeassistant/www/latveria-screens.js
 protonmail/
 voice/
 music-assistant/

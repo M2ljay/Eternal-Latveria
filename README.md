@@ -39,6 +39,7 @@ brief. Security actions (unlock, garage, alarm) always need a tap on your phone.
 | `docs/decisions.md` | Why things are the way they are |
 | `docs/moving.md` | Taking the whole setup to a new home |
 | `docs/thread.md` | Turning on Thread/Matter devices when the first one arrives |
+| `docs/screens.md` | The kitchen iPad and the door tablet: setup, and what each tap does |
 | `docs/shopping-list.md` | What to buy, core first |
 | `docs/setup.md` | Phase-by-phase setup |
 | `docs/backups.md` | Nightly backups of RomM and Home Assistant to Proton Drive |

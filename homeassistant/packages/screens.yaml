@@ -1,0 +1,115 @@
+# The kitchen iPad and the door tablet. Setup and what each tap does:
+# docs/screens.md
+#
+# The screens themselves are two cards in www/latveria-screens.js, and the
+# entities they show are listed in dashboards/kitchen.yaml and
+# dashboards/door.yaml. House rule: no locks, garage or alarm on either one.
+
+frontend:
+  extra_module_url:
+    - /local/latveria-screens.js?v=1      # raise the number after changing the file, so tablets fetch it again
+
+lovelace:
+  dashboards:
+    kitchen-screen:
+      mode: yaml
+      title: Kitchen screen
+      icon: mdi:tablet
+      filename: dashboards/kitchen.yaml
+    door-screen:
+      mode: yaml
+      title: Door screen
+      icon: mdi:tablet-cellphone
+      filename: dashboards/door.yaml
+
+# ---------------------------------------------------------------------------
+# Door screen: what visitors can see.
+# Hidden = only the time and the weather. The card draws the full screen only
+# when binary_sensor.door_screen_private is plainly "off", so a restart or a
+# fault shows the visitors' view.
+# ---------------------------------------------------------------------------
+input_boolean:
+  door_screen_hide:
+    name: Door screen hidden for visitors
+    icon: mdi:eye-off
+  door_screen_peek:             # internal: shown for 5 minutes although guests are here
+    name: Door screen shown for a moment
+    icon: mdi:eye
+
+input_text:
+  # Digits only. Set it in Settings > Devices & services > Helpers, never here:
+  # this repo is public. Left empty, "Show" works without a PIN. It keeps
+  # visitors from seeing your plans; it isn't a lock, and anyone signed in to
+  # Home Assistant can read it, so don't reuse a PIN that matters.
+  door_screen_pin:
+    name: Door screen PIN
+    icon: mdi:dialpad
+    mode: password
+    max: 8
+    pattern: "[0-9]*"
+
+template:
+  - binary_sensor:
+      - name: Door screen private
+        unique_id: door_screen_private
+        icon: mdi:eye-off
+        state: >
+          {{ is_state('input_boolean.door_screen_peek', 'off')
+             and (is_state('input_boolean.door_screen_hide', 'on')
+                  or is_state('input_boolean.guest_mode', 'on')
+                  or is_state('binary_sensor.front_door', 'on')) }}
+        # EDIT if the front door's contact sensor has another name (here, and
+        # twice below). Until it's paired, the door simply doesn't count.
+        attributes:
+          pin_set: "{{ states('input_text.door_screen_pin') not in ['', 'unknown', 'unavailable'] }}"
+
+script:
+  door_screen_hide:
+    alias: "Door screen: hide for visitors"
+    description: Leaves only the time and the weather on the door screen.
+    sequence:
+      - action: input_boolean.turn_on
+        target: {entity_id: input_boolean.door_screen_hide}
+      - action: input_boolean.turn_off
+        target: {entity_id: input_boolean.door_screen_peek}
+
+  door_screen_show:
+    alias: "Door screen: show again"
+    description: >
+      Brings the schedule and reminders back if the PIN is right. With guest
+      mode on or the front door open, only for five minutes.
+    fields:
+      pin:
+        description: The door screen PIN, if one is set
+        selector: {text: }
+    sequence:
+      - condition: template
+        value_template: >
+          {{ not is_state_attr('binary_sensor.door_screen_private', 'pin_set', true)
+             or pin | default('') | string == states('input_text.door_screen_pin') }}
+      - action: input_boolean.turn_off
+        target: {entity_id: input_boolean.door_screen_hide}
+      - if: >
+          {{ is_state('input_boolean.guest_mode', 'on')
+             or is_state('binary_sensor.front_door', 'on') }}
+        then:
+          - action: input_boolean.turn_on
+            target: {entity_id: input_boolean.door_screen_peek}
+
+automation:
+  - id: door_screen_peek_ends
+    alias: "Door screen: hide again after a peek"
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.door_screen_peek
+        to: "on"
+        for: "00:05:00"
+      - trigger: state                          # somebody new at the door
+        entity_id: binary_sensor.front_door     # EDIT (contact)
+        from: "off"
+        to: "on"
+      - trigger: homeassistant
+        event: start
+    actions:
+      - action: input_boolean.turn_off
+        target: {entity_id: input_boolean.door_screen_peek}

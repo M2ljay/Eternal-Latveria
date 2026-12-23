@@ -26,6 +26,11 @@ first device on the SLZB-MR1's Thread radio. Unlocking always goes through
 phone confirmation (`request_unlock`). Not in the totals until the lease is
 checked.
 
+**Door screen (planned):** a small tablet on the wall behind the couch, beside
+the front door: when to leave, reminders, the next few days and the car's
+charge. Visitors see only the time and the weather. No locks, garage or alarm
+on it. The screen itself is ready: `docs/screens.md`.
+
 ## Litter box: recommendation
 
 **The utility closet**, over the bathroom:
