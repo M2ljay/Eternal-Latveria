@@ -1,0 +1,46 @@
+# Kitchen iPad (10th gen, landscape). Setup: docs/screens.md
+# Leave a line in even if you don't have the thing yet: it shows up on the
+# screen by itself once it exists.
+title: Kitchen screen
+views:
+  - title: Kitchen
+    path: main
+    type: panel
+    cards:
+      - type: custom:latveria-kitchen-screen
+
+        # Jarvis on this iPad (Voice Satellite, named "Kitchen iPad").
+        satellite: assist_satellite.kitchen_ipad          # EDIT if you named it something else
+        microphone: switch.kitchen_ipad_mute              # EDIT the same way
+
+        minutes: [1, 5, 10, 15, 30]                       # the timer buttons
+        list: todo.shopping_list                          # EDIT: your shopping list
+
+        # The line under the date. Calendars it may read:
+        calendars:
+          - calendar.remember                             # same as input_text.hub_calendar
+          - calendar.appointments                         # EDIT: the calendar with your work shifts
+        departure: sensor.car_next_departure              # "Leave by", from packages/car.yaml
+        weather: weather.forecast_home
+
+        # Up to three lights. Each is a whole room (area), one light (entity),
+        # or several (entity: [light.a, light.b]).
+        lights:
+          - name: Kitchen
+            area: kitchen
+            exclude: [light.under_cabinets]
+          - name: Under cabinets
+            entity: light.under_cabinets                  # EDIT
+          - name: Living room
+            area: living_room
+
+        car:                                              # all from packages/car.yaml
+          battery: sensor.car_battery
+          entities: sensor.car_entities
+          warm_up: script.car_warm_up
+
+        # The first one that's playing is shown.
+        players:
+          - media_player.living_room                      # EDIT: your speakers and TV
+        goodnight: script.goodnight
+        sleep_mode: input_boolean.sleep_mode              # on = the dim night clock

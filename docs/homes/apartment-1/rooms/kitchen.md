@@ -87,18 +87,16 @@ The Zevo is pet-safe (light and a sticky pad, no insecticide), so it can stay.
 
 ## Kitchen display
 
-A wall tablet on the side of an upper cabinet (magnetic mount, adhesive cable
-channel to the outlet), running **Fully Kiosk Browser** with the Home
-Assistant dashboard (the Jarvis HUD): calendar, shopping list, timers, cat
-feeding, the camera, what's playing.
+The spare **iPad (10th generation)** on a stand on the counter, running the Home
+Assistant app in kiosk mode with the kitchen screen: timers, the shopping
+list, lights, the car, what's playing, and Jarvis. Setup and what each tap
+does: `docs/screens.md`.
 
-- **Tablet: Samsung Galaxy Tab A11+ Wi-Fi, 11"** (1920x1200; 16:10 suits the
-  HUD layout; Android 16 with up to 7 OS upgrades; about $233 for 128 GB).
-  Rejected: Fire HD 10.
-- Turn on **Battery protection** (80% cap) in its settings, since it's
-  powered 24/7.
-- **Fully Kiosk Browser** plus Home Assistant's **Fully Kiosk integration**:
-  wakes on the camera when someone walks up, dims at night.
+- With **Voice Satellite**, the iPad also listens for "Hey Jarvis". If it hears
+  well enough over the cooking, the second Voice PE below isn't needed.
+- The iPad (10th generation) has no 80% charge limit of its own. A smart plug
+  can do that job later.
+- Not on this screen, by design: locks, the garage and the alarm.
 
 ## Voice
 
@@ -111,7 +109,7 @@ of the counter makes it reliable.
 
 | # | Qty | Device | Role | ~Price |
 |---|---|---|---|---|
-| 1 | 1 | Home Assistant Voice Preview Edition | Kitchen voice: timers, list, music | $59 |
+| 1 | 1 | Home Assistant Voice Preview Edition (only if the iPad doesn't hear well enough) | Kitchen voice: timers, list, music | $59 |
 | 2 | 1 | Aqara Motion Sensor P1 | Lights on entry; range-safety and presence | $25 |
 | 3 | 3 | Philips Hue White and Color Ambiance bulbs | Pendant (check fit) + flush light (2) | $105 |
 | 4 | 1 | ESP32 WLED controller + strips + aluminium channels | Under both upper-cabinet runs | $60 |
@@ -126,10 +124,10 @@ of the counter makes it reliable.
 | 13 | 1 | SwitchBot Bot + ESP32 Bluetooth proxy (optional) | "Start the coffee"; the proxy extends the server's Bluetooth to the kitchen | $45 |
 | 15 | 1 | Aqara Pet Feeder C1 (Zigbee) | Cat station: scheduled meals and alerts | $110 |
 | 16 | 1 | Cat water fountain + Zigbee smart plug + Aqara leak sensor | Cat station: filter reminders, spill alert | $65 |
-| 14 | 1 | Samsung Galaxy Tab A11+ Wi-Fi 11" 128 GB + Fully Kiosk licence + magnetic mount | Kitchen dashboard (Jarvis HUD); battery protection at 80% | $270 |
-| | | | **Total** | **~$955** (including the cat station) |
+| 14 | 1 | Tablet stand for the spare iPad | Kitchen screen (`docs/screens.md`) | $20 |
+| | | | **Total** | **~$705** (including the cat station) |
 
-**Budget version (~$575):** no tablet, no second Voice PE, no SwitchBot Bot.
+**Budget version (~$600):** no second Voice PE, no SwitchBot Bot.
 
 ## Routines (in `packages/kitchen.yaml`)
 

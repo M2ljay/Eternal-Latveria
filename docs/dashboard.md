@@ -7,7 +7,7 @@ https://claude.ai/artifact/4TmDCTUnGtqfYZhxMYmZ8j
 
 | Board | Device | Size |
 |---|---|---|
-| Main | Kitchen tablet (Galaxy Tab A11+) | 1280x800 |
+| Main | Kitchen tablet (first idea; the kitchen iPad now uses `docs/screens.md`) | 1280x800 |
 | Phone | Z Fold 8 / iPhone Air | 390x844 |
 | Frame | Steam Frame browser | 1600x900 |
 | Alerts | Link start storyboard + announcement toasts | |
@@ -31,4 +31,5 @@ https://claude.ai/artifact/4TmDCTUnGtqfYZhxMYmZ8j
 
 ## Next
 
-Build the Home Assistant theme and cards from this mockup.
+The kitchen iPad and the door tablet are built, with a plainer black look:
+`docs/screens.md`. The phone and Steam Frame boards are still only mockups.

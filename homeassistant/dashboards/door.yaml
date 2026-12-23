@@ -1,0 +1,22 @@
+# Door tablet (8.7", upright). Setup: docs/screens.md
+# Leave a line in even if you don't have the thing yet: it shows up on the
+# screen by itself once it exists.
+title: Door screen
+views:
+  - title: Door
+    path: main
+    type: panel
+    cards:
+      - type: custom:latveria-door-screen
+        list: todo.reminders                              # a Local To-do list named "Reminders"
+        calendars:
+          - calendar.remember                             # same as input_text.hub_calendar
+          - calendar.appointments                         # EDIT: the calendar with your work shifts
+        departure: sensor.car_next_departure              # "Leave by", from packages/car.yaml
+        weather: weather.forecast_home
+        car: sensor.car_battery                           # from packages/car.yaml
+
+        # From packages/screens.yaml; no need to change these.
+        private: binary_sensor.door_screen_private
+        hide: script.door_screen_hide
+        show: script.door_screen_show

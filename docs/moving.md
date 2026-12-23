@@ -9,6 +9,7 @@ the home-specific plan and a few settings change.
 | Moves as-is | Changes per home |
 |---|---|
 | Server, Docker stack, Home Assistant config | Wi-Fi/network settings on the server, router fixed IPs |
+| The kitchen and door screens | The rooms and lights listed in `homeassistant/dashboards/` |
 | Zigbee network: devices stay paired (the network keys live in the backup) | Area assignments (which device is in which room) |
 | Jarvis persona, memory, routines | `docs/homes/<home>/` plan, rooms and budget |
 | Generic packages (they target device types, not names) | `packages/apartment.yaml`-style home-specific automations, `heat_watch.yaml` if heating differs |
