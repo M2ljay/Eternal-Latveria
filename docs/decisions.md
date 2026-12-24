@@ -5,6 +5,7 @@ made that someone (or a future Claude session) might otherwise undo.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-24 | Jarvis reaches Core on the TV through the `core_command` event and hears Core's answer as a `core_event` reply (`core_anywhere.yaml`); Core asks before suspending a running game, and only the person's yes goes back. Locks, the garage and the alarm are never sent | Vonn's yes to the Core 3.2.0 drawings ("Lock in and build"): the TV is never touched without his say, and security stays on the phone. |
 | 2026-12-23 | The home's server folder, containers, backup job, key and events are named Latveria too, and the HUD drops "Town of Beginnings" and "CARDINAL"; only the VR session keeps "Link start" and "LOG OUT" (narrows 2026-11-23) | Vonn's call: nothing in the smart home is called Aincrad any more; that name belongs to the VR branch alone. |
 | 2026-12-23 | The car's entities and the Wake on LAN buttons are looked up through their integrations, not listed by name | The repo is public: the car's name and the PC's hardware address stay out of it, and renaming either breaks nothing. |
 | 2026-12-21 | Writer agent moved from Opus 5.5 to Opus 5.6 (`claude-opus-5-6`); effort Low and no tools stay. The voice agent stays on Haiku 5.5 | User's choice: keep to the newest version within the same model family. Same price. Set in the Home Assistant UI, not in YAML. |
