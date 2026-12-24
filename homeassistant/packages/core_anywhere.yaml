@@ -1,0 +1,304 @@
+# Ask Core from anywhere (Core 3.2.0): Jarvis, on a phone or in the kitchen, asks Core on the gaming PC to open or resume a
+# game, play, pause or skip, change the volume, or look something up, and says Core's answer back.
+# Setup and how it works: docs/core-anywhere.md
+#
+# How it talks to Core: Core keeps a connection open to Home Assistant and listens for the event `core_command`. Each
+# script below fires that event with a short id and waits up to 12 seconds for Core's answer, the event `core_event`
+# with type `reply` and the same id. Core does only what its own Settings > Home Assistant > What home may ask allows.
+#
+# Never here: locks, the garage or the alarm. Core refuses them ("that one needs your tap") and these scripts never send
+# them. Security stays with request_unlock and phone confirmation (security.yaml, core_hub.yaml).
+#
+# When a game is already running, Core doesn't touch the TV: its answer is a question ("Ember Reach is running. Shall I
+# suspend it first?"). Jarvis asks the person, and only their yes goes back, through core_answer.
+
+automation:
+  # Sleep with the house: when sleep mode turns on, Core puts the PC to sleep too. Core never does it while a game runs.
+  - id: core_sleep_with_the_house
+    alias: "Core: sleep with the house"
+    description: When sleep mode turns on, the gaming PC goes to sleep too (Core stays up while a game runs).
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.sleep_mode
+        from: "off"
+        to: "on"
+    actions:
+      - event: core_command
+        event_data:
+          action: sleep
+          from: home
+
+script:
+  # The one way these scripts reach Core. Not for the voice assistant itself: expose the scripts below instead.
+  core_ask:
+    alias: "Core: ask (internal)"
+    description: >
+      Internal. Sends one ask to Core on the gaming PC and returns Core's answer. Use the Core scripts below instead.
+    icon: mdi:television-play
+    mode: parallel
+    max: 10
+    max_exceeded: silent
+    fields:
+      action:
+        description: open, resume, media, volume, mute, search or answer
+        required: true
+        selector: {text: }
+      game:
+        description: The game's name
+        selector: {text: }
+      words:
+        description: What to look up
+        selector: {text: }
+      media:
+        description: play, pause, next or previous
+        selector: {text: }
+      level:
+        description: Volume, 0 to 100
+        selector:
+          number: {min: 0, max: 100}
+      step:
+        description: Volume up or down
+        selector: {text: }
+      mute_on:
+        description: Mute on or off
+        selector: {boolean: }
+      answer_yes:
+        description: The answer to Core's question
+        selector: {boolean: }
+      where:
+        description: phone, or the room the person is in (kitchen)
+        selector: {text: }
+    sequence:
+      # The run's own id. It belongs here: a script's top-level variables are worked out before Home Assistant gives
+      # the run its context.
+      - variables:
+          ask_id: "{{ context.id }}"
+          spot: "{{ where | default('phone', true) | string | lower | trim }}"
+      - variables:
+          place: "{{ spot if spot | regex_match('^[a-z ]{1,20}$') else 'phone' }}"
+
+      # Never a lock, the garage or the alarm, whatever the words.
+      - condition: template
+        value_template: "{{ action in ['open', 'resume', 'media', 'volume', 'mute', 'search', 'answer'] }}"
+
+      - event: core_command
+        event_data:
+          action: "{{ action }}"
+          id: "{{ ask_id }}"
+          from: "{{ place }}"
+          game: "{{ game | default(none) }}"
+          words: "{{ words | default(none) }}"
+          media: "{{ media | default(none) }}"
+          level: "{{ level | default(none) }}"
+          step: "{{ step | default(none) }}"
+          "on": "{{ mute_on | default(none) }}"
+          "yes": "{{ answer_yes | default(none) }}"
+
+      - wait_for_trigger:
+          - trigger: event
+            event_type: core_event
+            event_data:
+              type: reply
+              id: "{{ ask_id }}"
+        timeout: "00:00:12"
+        continue_on_timeout: true
+
+      - variables:
+          answer:
+            said: >-
+              {{ wait.trigger.event.data.text if wait.trigger is not none
+                 else "Core didn't answer. The PC may be asleep, or Core isn't open." }}
+            result: "{{ wait.trigger.event.data.result if wait.trigger is not none else 'no answer' }}"
+            waiting_for_yes: "{{ wait.trigger is not none and wait.trigger.event.data.result == 'asked' }}"
+      - stop: done
+        response_variable: answer
+
+  # ——— Exposed to Jarvis (Settings > Voice assistants > Expose) ———
+
+  core_open_game:
+    alias: "Core: open a game"
+    description: >
+      Opens a game on the TV through Core on the gaming PC, or picks it up again if it's suspended. Use when the person
+      asks to play, open, start or launch a game. Say the result's "said" text back. If "waiting_for_yes" is true, Core
+      is asking a question (another game is running): ask the person, then call core_answer with their answer. Never
+      call core_answer without their clear yes or no.
+    icon: mdi:gamepad-variant
+    mode: parallel
+    fields:
+      game:
+        description: The game's name, as the person said it
+        required: true
+        example: Neon Courier
+        selector: {text: }
+      where:
+        description: "phone, or the room's name when the person is talking to a room's speaker (kitchen)"
+        example: phone
+        selector: {text: }
+    sequence:
+      - action: script.core_ask
+        data:
+          action: open
+          game: "{{ game }}"
+          where: "{{ where | default('phone') }}"
+        response_variable: answer
+      - stop: done
+        response_variable: answer
+
+  core_resume_game:
+    alias: "Core: resume a game"
+    description: >
+      Picks up a suspended game on the TV through Core (Quick Resume). Without a game's name, the one suspended last.
+      Say the result's "said" text back. If "waiting_for_yes" is true, ask the person and call core_answer.
+    icon: mdi:play-pause
+    mode: parallel
+    fields:
+      game:
+        description: The game's name, if the person said one
+        selector: {text: }
+      where:
+        description: "phone, or the room's name"
+        selector: {text: }
+    sequence:
+      - action: script.core_ask
+        data:
+          action: resume
+          game: "{{ game | default(none) }}"
+          where: "{{ where | default('phone') }}"
+        response_variable: answer
+      - stop: done
+        response_variable: answer
+
+  core_answer:
+    alias: "Core: answer Core's question"
+    description: >
+      Answers the question Core just asked (for example "Ember Reach is running. Shall I suspend it first?"). Only after
+      the person clearly said yes or no to that question; silence or anything unclear is a no. Say the result's "said"
+      text back.
+    icon: mdi:message-reply-text
+    mode: parallel
+    fields:
+      answer:
+        description: true for yes, false for no
+        required: true
+        selector: {boolean: }
+      where:
+        description: "phone, or the room's name"
+        selector: {text: }
+    sequence:
+      - action: script.core_ask
+        data:
+          action: answer
+          answer_yes: "{{ answer | bool(false) }}"
+          where: "{{ where | default('phone') }}"
+        response_variable: reply
+      - stop: done
+        response_variable: reply
+
+  core_media:
+    alias: "Core: play, pause or skip"
+    description: >
+      Plays, pauses or skips what's on the TV through Core: a film or episode, music or a podcast. Use for "pause the
+      TV", "carry on", "next song", "skip". Say the result's "said" text back.
+    icon: mdi:play-pause
+    mode: parallel
+    fields:
+      do:
+        description: What to do
+        required: true
+        selector:
+          select:
+            options: [play, pause, next, previous]
+      where:
+        description: "phone, or the room's name"
+        selector: {text: }
+    sequence:
+      - action: script.core_ask
+        data:
+          action: media
+          media: "{{ do }}"
+          where: "{{ where | default('phone') }}"
+        response_variable: answer
+      - stop: done
+        response_variable: answer
+
+  core_volume:
+    alias: "Core: volume"
+    description: >
+      Sets the gaming PC's volume through Core: a number from 0 to 100, or up or down a step. Use for the TV's or the
+      PC's sound when Core is on. Say the result's "said" text back.
+    icon: mdi:volume-high
+    mode: parallel
+    fields:
+      level:
+        description: The volume, 0 to 100 (leave out for up or down)
+        selector:
+          number: {min: 0, max: 100}
+      step:
+        description: up or down (leave out for a number)
+        selector:
+          select:
+            options: [up, down]
+      where:
+        description: "phone, or the room's name"
+        selector: {text: }
+    sequence:
+      - action: script.core_ask
+        data:
+          action: volume
+          level: "{{ level | default(none) }}"
+          step: "{{ step | default(none) }}"
+          where: "{{ where | default('phone') }}"
+        response_variable: answer
+      - stop: done
+        response_variable: answer
+
+  core_mute:
+    alias: "Core: mute"
+    description: >
+      Mutes or unmutes the gaming PC's sound through Core. Say the result's "said" text back.
+    icon: mdi:volume-off
+    mode: parallel
+    fields:
+      mute:
+        description: true to mute, false to unmute
+        required: true
+        selector: {boolean: }
+      where:
+        description: "phone, or the room's name"
+        selector: {text: }
+    sequence:
+      - action: script.core_ask
+        data:
+          action: mute
+          mute_on: "{{ mute | bool(true) }}"
+          where: "{{ where | default('phone') }}"
+        response_variable: answer
+      - stop: done
+        response_variable: answer
+
+  core_search:
+    alias: "Core: search on the TV"
+    description: >
+      Looks something up in Core on the TV (games, films, music) and leaves the results on the screen. Use when the
+      person asks to find or look up something to watch or play on the TV. Say the result's "said" text back.
+    icon: mdi:magnify
+    mode: parallel
+    fields:
+      words:
+        description: What to look up
+        required: true
+        example: Hades
+        selector: {text: }
+      where:
+        description: "phone, or the room's name"
+        selector: {text: }
+    sequence:
+      - action: script.core_ask
+        data:
+          action: search
+          words: "{{ words }}"
+          where: "{{ where | default('phone') }}"
+        response_variable: answer
+      - stop: done
+        response_variable: answer
